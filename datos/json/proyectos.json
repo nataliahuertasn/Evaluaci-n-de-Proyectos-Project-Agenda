@@ -1,0 +1,62 @@
+[
+    {
+        "id":  "492",
+        "codigo_sap":  "55001132",
+        "nombre":  "Pendry Group 1",
+        "cliente":  "Componenti",
+        "pm":  "Alejandra Sepúlveda",
+        "oferta":  "19899350",
+        "tipo":  "internacional",
+        "moneda_venta":  "USD",
+        "trm_cotizacion":  3700,
+        "fecha_inicio":  "2025-07-01",
+        "fecha_fin_plan":  "2027-05-31",
+        "estado":  "En ejecución"
+    },
+    {
+        "id":  "W67",
+        "codigo_sap":  "(pendiente)",
+        "nombre":  "Residence Washington 67",
+        "cliente":  "Cliente residencial (ficticio)",
+        "pm":  "Project Manager (ficticio)",
+        "oferta":  "",
+        "tipo":  "internacional",
+        "moneda_venta":  "USD",
+        "trm_cotizacion":  3700,
+        "fecha_inicio":  "2026-06-09",
+        "fecha_fin_plan":  "2027-05-06",
+        "estado":  "En ejecución"
+    },
+    {
+        "id":  "7810",
+        "codigo_sap":  "55001990",
+        "nombre":  "Edificio Altavista 93 (ficticio)",
+        "cliente":  "Constructora Andina S.A.S. (ficticio)",
+        "pm":  "Laura Méndez (ficticio)",
+        "oferta":  "19900777",
+        "tipo":  "nacional",
+        "moneda_venta":  "COP",
+        "trm_cotizacion":  null,
+        "fecha_inicio":  "2026-02-01",
+        "fecha_fin_plan":  "2027-03-31",
+        "estado":  "En ejecución"
+    },
+    {
+        "id":  "7288",
+        "codigo_sap":  "55002211",
+        "nombre":  "Copley Place",
+        "cliente":  "Sunrise Erectors",
+        "account_manager":  "Daniel Moseres",
+        "pm":  "Valeria Bolivar",
+        "colaboradores":  "Andrea Asuad",
+        "oferta":  "",
+        "tipo":  "internacional",
+        "moneda_venta":  "USD",
+        "trm_cotizacion":  3000,
+        "precio_contrato":  580044,
+        "inv":  789744,
+        "fecha_inicio":  null,
+        "fecha_fin_plan":  null,
+        "estado":  "En ejecución"
+    }
+]

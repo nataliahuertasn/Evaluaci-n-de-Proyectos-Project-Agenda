@@ -1,0 +1,536 @@
+[
+    {
+        "item_id":  "492-I1",
+        "seccion":  "materials",
+        "costo_cop":  16231164,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I1",
+        "seccion":  "engineering",
+        "costo_cop":  2883965,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I1",
+        "seccion":  "fabrication",
+        "costo_cop":  12359848,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I1",
+        "seccion":  "packing",
+        "costo_cop":  1647980,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I1",
+        "seccion":  "transportation",
+        "costo_cop":  3295959,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I1",
+        "seccion":  "installation",
+        "costo_cop":  5355934,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I2",
+        "seccion":  "materials",
+        "costo_cop":  8110879,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I2",
+        "seccion":  "engineering",
+        "costo_cop":  737353,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I2",
+        "seccion":  "fabrication",
+        "costo_cop":  3686763,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I2",
+        "seccion":  "packing",
+        "costo_cop":  442412,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I2",
+        "seccion":  "transportation",
+        "costo_cop":  884823,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I2",
+        "seccion":  "installation",
+        "costo_cop":  884823,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I3",
+        "seccion":  "materials",
+        "costo_cop":  70083952,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I3",
+        "seccion":  "engineering",
+        "costo_cop":  12904103,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I3",
+        "seccion":  "fabrication",
+        "costo_cop":  55303300,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I3",
+        "seccion":  "packing",
+        "costo_cop":  7373773,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I3",
+        "seccion":  "transportation",
+        "costo_cop":  14747547,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I3",
+        "seccion":  "installation",
+        "costo_cop":  23964763,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I4",
+        "seccion":  "materials",
+        "costo_cop":  29112552,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I4",
+        "seccion":  "engineering",
+        "costo_cop":  5036244,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I4",
+        "seccion":  "fabrication",
+        "costo_cop":  21583901,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I4",
+        "seccion":  "packing",
+        "costo_cop":  2877853,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I4",
+        "seccion":  "transportation",
+        "costo_cop":  5755707,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I4",
+        "seccion":  "installation",
+        "costo_cop":  9353024,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I5",
+        "seccion":  "materials",
+        "costo_cop":  18105224,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I5",
+        "seccion":  "engineering",
+        "costo_cop":  2464687,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I5",
+        "seccion":  "fabrication",
+        "costo_cop":  11501872,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I5",
+        "seccion":  "packing",
+        "costo_cop":  1643125,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I5",
+        "seccion":  "transportation",
+        "costo_cop":  2875468,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I5",
+        "seccion":  "installation",
+        "costo_cop":  4107811,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I6",
+        "seccion":  "materials",
+        "costo_cop":  42210280,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I6",
+        "seccion":  "engineering",
+        "costo_cop":  5846792,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I6",
+        "seccion":  "fabrication",
+        "costo_cop":  27285031,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I6",
+        "seccion":  "packing",
+        "costo_cop":  3897862,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I6",
+        "seccion":  "transportation",
+        "costo_cop":  6821258,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "492-I6",
+        "seccion":  "installation",
+        "costo_cop":  9744653,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "7810-I1",
+        "seccion":  "materials",
+        "costo_cop":  352125044,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "7810-I1",
+        "seccion":  "engineering",
+        "costo_cop":  41774550,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "7810-I1",
+        "seccion":  "fabrication",
+        "costo_cop":  208872748,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "7810-I1",
+        "seccion":  "packing",
+        "costo_cop":  16709820,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "7810-I1",
+        "seccion":  "transportation",
+        "costo_cop":  25064730,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "7810-I1",
+        "seccion":  "installation",
+        "costo_cop":  175453108,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "7810-I2",
+        "seccion":  "materials",
+        "costo_cop":  119155464,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "7810-I2",
+        "seccion":  "engineering",
+        "costo_cop":  21546964,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "7810-I2",
+        "seccion":  "fabrication",
+        "costo_cop":  92344130,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "7810-I2",
+        "seccion":  "packing",
+        "costo_cop":  12312551,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "7810-I2",
+        "seccion":  "transportation",
+        "costo_cop":  24625101,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "7810-I2",
+        "seccion":  "installation",
+        "costo_cop":  40015790,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "7810-I3",
+        "seccion":  "materials",
+        "costo_cop":  107529120,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "7810-I3",
+        "seccion":  "engineering",
+        "costo_cop":  15772850,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "7810-I3",
+        "seccion":  "fabrication",
+        "costo_cop":  57833782,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "7810-I3",
+        "seccion":  "packing",
+        "costo_cop":  15772850,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "7810-I3",
+        "seccion":  "transportation",
+        "costo_cop":  26288083,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "7810-I3",
+        "seccion":  "installation",
+        "costo_cop":  36803315,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "7810-I4",
+        "seccion":  "materials",
+        "costo_cop":  27529628,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "7810-I4",
+        "seccion":  "engineering",
+        "costo_cop":  2899140,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "7810-I4",
+        "seccion":  "fabrication",
+        "costo_cop":  14495702,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "7810-I4",
+        "seccion":  "packing",
+        "costo_cop":  1159656,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "7810-I4",
+        "seccion":  "transportation",
+        "costo_cop":  1739484,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "7810-I4",
+        "seccion":  "installation",
+        "costo_cop":  12176390,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "W67-I1",
+        "seccion":  "materials",
+        "costo_cop":  0,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "W67-I1",
+        "seccion":  "engineering",
+        "costo_cop":  46546000,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "W67-I1",
+        "seccion":  "other",
+        "costo_cop":  8214000,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "W67-I2",
+        "seccion":  "materials",
+        "costo_cop":  297294244,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "W67-I2",
+        "seccion":  "other",
+        "costo_cop":  44585756,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "W67-I3",
+        "seccion":  "materials",
+        "costo_cop":  0,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "W67-I3",
+        "seccion":  "engineering",
+        "costo_cop":  19499000,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "W67-I3",
+        "seccion":  "other",
+        "costo_cop":  3441000,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "W67-I4",
+        "seccion":  "materials",
+        "costo_cop":  0,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "W67-I4",
+        "seccion":  "fabrication",
+        "costo_cop":  193417500,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "W67-I4",
+        "seccion":  "other",
+        "costo_cop":  34132500,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "W67-I5",
+        "seccion":  "materials",
+        "costo_cop":  0,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "W67-I5",
+        "seccion":  "packing",
+        "costo_cop":  16095000,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "W67-I5",
+        "seccion":  "transportation",
+        "costo_cop":  37555000,
+        "ficticio":  true
+    },
+    {
+        "item_id":  "7288-I1",
+        "seccion":  "materials",
+        "costo_cop":  352278117,
+        "ficticio":  false
+    },
+    {
+        "item_id":  "7288-I1",
+        "seccion":  "fabrication",
+        "costo_cop":  189373000,
+        "ficticio":  false
+    },
+    {
+        "item_id":  "7288-I2",
+        "seccion":  "materials",
+        "costo_cop":  234573319,
+        "ficticio":  false
+    },
+    {
+        "item_id":  "7288-I3",
+        "seccion":  "materials",
+        "costo_cop":  150231637,
+        "ficticio":  false
+    },
+    {
+        "item_id":  "7288-I3",
+        "seccion":  "engineering",
+        "costo_cop":  39050000,
+        "ficticio":  false
+    },
+    {
+        "item_id":  "7288-I3",
+        "seccion":  "fabrication",
+        "costo_cop":  35715000,
+        "ficticio":  false
+    },
+    {
+        "item_id":  "7288-I3",
+        "seccion":  "packing",
+        "costo_cop":  16335000,
+        "ficticio":  false
+    },
+    {
+        "item_id":  "7288-I4",
+        "seccion":  "materials",
+        "costo_cop":  20739437,
+        "ficticio":  false
+    },
+    {
+        "item_id":  "7288-I5",
+        "seccion":  "packing",
+        "costo_cop":  14000000,
+        "ficticio":  false
+    },
+    {
+        "item_id":  "7288-I5",
+        "seccion":  "transportation",
+        "costo_cop":  75240000,
+        "ficticio":  false
+    },
+    {
+        "item_id":  "7288-I6",
+        "seccion":  "materials",
+        "costo_cop":  26965272,
+        "ficticio":  false
+    },
+    {
+        "item_id":  "7288-I6",
+        "seccion":  "fabrication",
+        "costo_cop":  10705500,
+        "ficticio":  false
+    },
+    {
+        "item_id":  "7288-I6",
+        "seccion":  "packing",
+        "costo_cop":  2284000,
+        "ficticio":  false
+    },
+    {
+        "item_id":  "7288-I6",
+        "seccion":  "transportation",
+        "costo_cop":  9900000,
+        "ficticio":  false
+    },
+    {
+        "item_id":  "7288-I7",
+        "seccion":  "materials",
+        "costo_cop":  22850108,
+        "ficticio":  false
+    }
+]

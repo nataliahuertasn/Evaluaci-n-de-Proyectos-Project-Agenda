@@ -1,0 +1,128 @@
+[
+    {
+        "id":  "492-SG1",
+        "proyecto_id":  "492",
+        "nombre":  "CEILING OF HOTEL BAR TRELLIS - POOL BAR - (Lvl 12)",
+        "alias_notas":  "hotel bar trellis, pool bar, ceiling"
+    },
+    {
+        "id":  "492-SG2",
+        "proyecto_id":  "492",
+        "nombre":  "REMOVAL OF FINS BEHIND SIGNAGE",
+        "alias_notas":  "removal, signage"
+    },
+    {
+        "id":  "492-SG3",
+        "proyecto_id":  "492",
+        "nombre":  "OUTDOOR KITCHENS/TRELLIS OVER GAME AREA (Lvl 38)",
+        "alias_notas":  "outdoor kitchens, trellis game area, game area"
+    },
+    {
+        "id":  "492-SG4",
+        "proyecto_id":  "492",
+        "nombre":  "CABANAS (Lvl 38)",
+        "alias_notas":  "cabanas, cabana"
+    },
+    {
+        "id":  "492-SG5",
+        "proyecto_id":  "492",
+        "nombre":  "CANOPY ON STORE FRONT AT BALLROOM (Lvl 12)",
+        "alias_notas":  "canopy store front, ballroom"
+    },
+    {
+        "id":  "492-SG6",
+        "proyecto_id":  "492",
+        "nombre":  "CANOPIES AT OUTDOOR RELAXATION (Lvl 14)",
+        "alias_notas":  "canopies relaxation, outdoor relaxation, lvl 14"
+    },
+    {
+        "id":  "7810-SGA",
+        "proyecto_id":  "7810",
+        "nombre":  "Louvers fachada oriental",
+        "alias_notas":  "louvers, fachada oriental"
+    },
+    {
+        "id":  "7810-SGB",
+        "proyecto_id":  "7810",
+        "nombre":  "Fins de acceso y trims",
+        "alias_notas":  "fins, trims, acceso"
+    },
+    {
+        "id":  "7810-SGC",
+        "proyecto_id":  "7810",
+        "nombre":  "Cielo E|Skin lobby",
+        "alias_notas":  "eskin, lobby, cielo"
+    },
+    {
+        "id":  "W67-SG1",
+        "proyecto_id":  "W67",
+        "nombre":  "SHOP DRAWINGS \u0026 CALCS",
+        "alias_notas":  "shop drawings \u0026 calcs"
+    },
+    {
+        "id":  "W67-SG2",
+        "proyecto_id":  "W67",
+        "nombre":  "MATERIAL PROCUREMENT",
+        "alias_notas":  "material procurement"
+    },
+    {
+        "id":  "W67-SG3",
+        "proyecto_id":  "W67",
+        "nombre":  "FABRICATION DRAWINGS",
+        "alias_notas":  "fabrication drawings"
+    },
+    {
+        "id":  "W67-SG4",
+        "proyecto_id":  "W67",
+        "nombre":  "FABRICATION",
+        "alias_notas":  "fabrication"
+    },
+    {
+        "id":  "W67-SG5",
+        "proyecto_id":  "W67",
+        "nombre":  "SHIPPING",
+        "alias_notas":  "shipping"
+    },
+    {
+        "id":  "7288-SG1",
+        "proyecto_id":  "7288",
+        "nombre":  "MT-01 - 2B2 - TO USE THK=3.0 mm PANEL",
+        "alias_notas":  "mt-01 - 2b2 - to use thk=3.0 mm panel"
+    },
+    {
+        "id":  "7288-SG2",
+        "proyecto_id":  "7288",
+        "nombre":  "MT-01 - 2B2 - TO USE THK=3.0 mm PANEL - Tariff",
+        "alias_notas":  "mt-01 - 2b2 - to use thk=3.0 mm panel - tariff"
+    },
+    {
+        "id":  "7288-SG3",
+        "proyecto_id":  "7288",
+        "nombre":  "MT-01 - 2B2 TO USE NEW EXTRUSION - Subframe",
+        "alias_notas":  "mt-01 - 2b2 to use new extrusion - subframe"
+    },
+    {
+        "id":  "7288-SG4",
+        "proyecto_id":  "7288",
+        "nombre":  "MT-01 - 2B2 TO USE NEW EXTRUSION - Subframe Tariff",
+        "alias_notas":  "mt-01 - 2b2 to use new extrusion - subframe tariff"
+    },
+    {
+        "id":  "7288-SG5",
+        "proyecto_id":  "7288",
+        "nombre":  "MT-01 - 2B2 Laser Cut Aluminum Panels (Vertical Easy Lock) - Freight and Crate",
+        "alias_notas":  "mt-01 - 2b2 laser cut aluminum panels (vertical easy lock) - freight and crate"
+    },
+    {
+        "id":  "7288-SG6",
+        "proyecto_id":  "7288",
+        "nombre":  "MT-01 - TRIMS",
+        "alias_notas":  "mt-01 - trims"
+    },
+    {
+        "id":  "7288-SG7",
+        "proyecto_id":  "7288",
+        "nombre":  "MT-01 - TRIMS - Tariff",
+        "alias_notas":  "mt-01 - trims - tariff"
+    }
+]

@@ -1,0 +1,9 @@
+﻿id;nombre;seccion_referencia
+perfileria;Perfilería / extrusiones de aluminio;materials
+laminas;Láminas y paneles;materials
+tornilleria;Tornillería y anclajes;materials
+pintura;Pintura y acabados;fabrication
+consumibles;Consumibles;fabrication
+logistica;Logística y comercio exterior;transportation
+servicios;Servicios / maquila;fabrication
+otros;Otros;materials

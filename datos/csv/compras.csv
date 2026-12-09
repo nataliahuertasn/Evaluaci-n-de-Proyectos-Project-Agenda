@@ -1,0 +1,68 @@
+﻿id;proyecto_id;tipo;estado;fecha_solicitud;fecha_entrega;proveedor;orden_compra;notas;scope_group_id;moneda_original;trm;es_importacion;ficticio
+17544;492;comex services;InProgress;2026-11-09;2026-11-25;Agencia de aduanas (dato real);4501778390;002180625-001 - IMPERIAL;;COP;;NO;NO
+17482;492;comex services;Purchasing;2026-11-06;2026-11-22;Transportadora (dato real);4501793856;26251 - CLEVER;;COP;;NO;NO
+17470;492;comex services;Purchasing;2026-11-06;2026-11-22;Transportadora (dato real);4501719222;26283 - CLEVER;;COP;;NO;NO
+14585;492;material;Closed;2026-03-12;2026-03-28;Ferretería Técnica Caribe (fecha ficticia);4501760359;;;COP;;NO;NO
+15007;492;material;Closed;2025-09-14;2025-09-30;Extrusiones del Norte S.A.S. (ficticio);4501784913;Aluminio para todo el proyecto;;COP;;NO;SI
+15014;492;material;Closed;2025-11-18;2025-12-04;Metales del Caribe S.A.S. (ficticio);4501724626;Importación lámina - TRM $ 3.185,01;;USD;;SI;SI
+15021;492;material;Closed;2026-01-17;2026-02-02;Sumatec S.A.S. (ficticio);4501777354;;;COP;;NO;SI
+15028;492;material;Closed;2026-02-16;2026-03-04;Selladores Industriales Ltda. (ficticio);4501732260;Compra en USD;;USD;;SI;SI
+15035;492;material;Closed;2025-11-21;2025-12-07;Extrusiones del Norte S.A.S. (ficticio);4501742055;Scope: hotel bar trellis;;COP;;NO;SI
+15042;492;service;Closed;2026-05-13;2026-05-29;Recubrimientos del Caribe S.A.S. (ficticio);4501723278;Scope: hotel bar trellis servicio de acabado;;COP;;NO;SI
+15049;492;service;Closed;2026-06-17;2026-07-03;Montajes y Maquilas S.A.S. (ficticio);4501704834;Scope: hotel bar trellis instalación y maquila;;COP;;NO;SI
+15056;492;comex services;Closed;2026-06-17;2026-07-03;Logística Portuaria S.A.S. (ficticio);4501702509;Scope: hotel bar trellis;;COP;;NO;SI
+15063;492;material;Purchasing;2026-10-15;2026-10-31;Ferretería Técnica Caribe (ficticio);4501773833;Scope: hotel bar trellis;;COP;;NO;SI
+15070;492;material;Closed;2025-12-11;2025-12-27;Extrusiones del Norte S.A.S. (ficticio);4501759335;Scope: removal;;COP;;NO;SI
+15077;492;service;Closed;2026-04-22;2026-05-08;Recubrimientos del Caribe S.A.S. (ficticio);4501719076;Scope: removal servicio de acabado;;COP;;NO;SI
+15084;492;service;Closed;2026-05-08;2026-05-24;Montajes y Maquilas S.A.S. (ficticio);4501716830;Scope: removal instalación y maquila;;COP;;NO;SI
+15091;492;comex services;Closed;2026-05-08;2026-05-24;Logística Portuaria S.A.S. (ficticio);4501753224;Scope: removal;;COP;;NO;SI
+15098;492;material;Closed;2026-07-17;2026-08-02;Ferretería Técnica Caribe (ficticio);4501756970;Scope: removal;;COP;;NO;SI
+15105;492;material;Closed;2025-11-04;2025-11-20;Extrusiones del Norte S.A.S. (ficticio);4501726721;Scope: outdoor kitchens;;COP;;NO;SI
+15112;492;service;Closed;2026-04-13;2026-04-29;Recubrimientos del Caribe S.A.S. (ficticio);4501715571;Scope: outdoor kitchens servicio de acabado;;COP;;NO;SI
+15119;492;service;Closed;2026-05-12;2026-05-28;Montajes y Maquilas S.A.S. (ficticio);4501780418;Scope: outdoor kitchens instalación y maquila;;COP;;NO;SI
+15126;492;comex services;Closed;2026-05-12;2026-05-28;Logística Portuaria S.A.S. (ficticio);4501780466;Scope: outdoor kitchens;;COP;;NO;SI
+15133;492;material;InProgress;2026-10-22;2026-11-07;Ferretería Técnica Caribe (ficticio);4501763232;Scope: outdoor kitchens;;COP;;NO;SI
+15140;492;material;Closed;2026-01-18;2026-02-03;Extrusiones del Norte S.A.S. (ficticio);4501791989;Scope: cabanas;;COP;;NO;SI
+15147;492;service;Closed;2026-04-14;2026-04-30;Recubrimientos del Caribe S.A.S. (ficticio);4501723468;Scope: cabanas servicio de acabado;;COP;;NO;SI
+15154;492;service;Closed;2026-08-29;2026-09-14;Montajes y Maquilas S.A.S. (ficticio);4501789744;Scope: cabanas instalación y maquila;;COP;;NO;SI
+15161;492;comex services;Closed;2026-08-29;2026-09-14;Logística Portuaria S.A.S. (ficticio);4501720154;Scope: cabanas;;COP;;NO;SI
+15168;492;material;Closed;2026-07-10;2026-07-26;Ferretería Técnica Caribe (ficticio);4501794088;Scope: cabanas;;COP;;NO;SI
+15175;492;material;Closed;2025-11-23;2025-12-09;Extrusiones del Norte S.A.S. (ficticio);4501701024;Scope: canopy store front;;COP;;NO;SI
+15182;492;service;Closed;2026-03-07;2026-03-23;Recubrimientos del Caribe S.A.S. (ficticio);4501705550;Scope: canopy store front servicio de acabado;;COP;;NO;SI
+15189;492;service;Closed;2026-08-30;2026-09-15;Montajes y Maquilas S.A.S. (ficticio);4501760524;Scope: canopy store front instalación y maquila;;COP;;NO;SI
+15196;492;comex services;Closed;2026-08-30;2026-09-15;Logística Portuaria S.A.S. (ficticio);4501766270;Scope: canopy store front;;COP;;NO;SI
+15203;492;material;Closed;2026-07-22;2026-08-07;Ferretería Técnica Caribe (ficticio);4501717799;Scope: canopy store front;;COP;;NO;SI
+15210;492;material;Closed;2025-12-05;2025-12-21;Extrusiones del Norte S.A.S. (ficticio);4501796556;Scope: canopies relaxation;;COP;;NO;SI
+15217;492;service;Closed;2026-03-26;2026-04-11;Recubrimientos del Caribe S.A.S. (ficticio);4501766321;Scope: canopies relaxation servicio de acabado;;COP;;NO;SI
+15224;492;service;Closed;2026-06-09;2026-06-25;Montajes y Maquilas S.A.S. (ficticio);4501722089;Scope: canopies relaxation instalación y maquila;;COP;;NO;SI
+15231;492;comex services;Closed;2026-06-09;2026-06-25;Logística Portuaria S.A.S. (ficticio);4501793366;Scope: canopies relaxation;;COP;;NO;SI
+15238;492;material;InTransit;2026-09-25;2026-10-11;Ferretería Técnica Caribe (ficticio);4501794566;Scope: canopies relaxation;;COP;;NO;SI
+17489;492;service;Purchasing;2026-11-06;2026-11-22;Tecnoglass S.A.S.;4501730656;"Scope: Outdoor kitchens - trims
+servicio sublimado";;COP;;NO;NO
+15245;7810;material;Closed;2026-04-20;2026-05-06;Ferretería Técnica Caribe (ficticio);4501755601;;;COP;;NO;SI
+15252;7810;material;Closed;2026-04-17;2026-05-03;Extrusiones del Norte S.A.S. (ficticio);4501774445;Aluminio para todo el proyecto;;COP;;NO;SI
+15259;7810;material;Closed;2026-06-21;2026-07-07;Metales del Caribe S.A.S. (ficticio);4501761684;Lámina general del proyecto;;COP;;NO;SI
+15266;7810;material;Closed;2026-08-20;2026-09-05;Sumatec S.A.S. (ficticio);4501727085;;;COP;;NO;SI
+15273;7810;material;InProgress;2026-09-19;2026-10-05;Selladores Industriales Ltda. (ficticio);4501769439;;;COP;;NO;SI
+15280;7810;material;Closed;2026-05-18;2026-06-03;Extrusiones del Norte S.A.S. (ficticio);4501790222;Scope: louvers;;COP;;NO;SI
+15287;7810;service;Closed;2026-07-19;2026-08-04;Recubrimientos del Caribe S.A.S. (ficticio);4501771808;Scope: louvers servicio de acabado;;COP;;NO;SI
+15294;7810;service;InProgress;2026-09-28;2026-10-14;Montajes y Maquilas S.A.S. (ficticio);4501772592;Scope: louvers instalación y maquila;;COP;;NO;SI
+15301;7810;service;Purchasing;2026-09-28;2026-10-14;Transportes Andinos S.A.S. (ficticio);4501758800;Scope: louvers;;COP;;NO;SI
+15308;7810;material;Purchasing;2026-10-07;2026-10-23;Ferretería Técnica Caribe (ficticio);4501719942;Scope: louvers;;COP;;NO;SI
+15315;7810;material;Closed;2026-04-18;2026-05-04;Extrusiones del Norte S.A.S. (ficticio);4501748923;Scope: fins;;COP;;NO;SI
+15322;7810;service;Closed;2026-08-15;2026-08-31;Recubrimientos del Caribe S.A.S. (ficticio);4501770929;Scope: fins servicio de acabado;;COP;;NO;SI
+15329;7810;service;Closed;2026-09-09;2026-09-25;Montajes y Maquilas S.A.S. (ficticio);4501722851;Scope: fins instalación y maquila;;COP;;NO;SI
+15336;7810;service;Closed;2026-09-09;2026-09-25;Transportes Andinos S.A.S. (ficticio);4501779815;Scope: fins;;COP;;NO;SI
+15343;7810;material;Purchasing;2026-09-12;2026-09-28;Ferretería Técnica Caribe (ficticio);4501723423;Scope: fins;;COP;;NO;SI
+15350;7810;material;Closed;2026-05-25;2026-06-10;Panelería Arquitectónica S.A.S. (ficticio);4501726022;Scope: eskin;;COP;;NO;SI
+15357;7810;service;Closed;2026-06-13;2026-06-29;Recubrimientos del Caribe S.A.S. (ficticio);4501754500;Scope: eskin servicio de acabado;;COP;;NO;SI
+15364;7810;service;Closed;2026-07-20;2026-08-05;Montajes y Maquilas S.A.S. (ficticio);4501756273;Scope: eskin instalación y maquila;;COP;;NO;SI
+15371;7810;service;Closed;2026-07-20;2026-08-05;Transportes Andinos S.A.S. (ficticio);4501726577;Scope: eskin;;COP;;NO;SI
+15378;7810;material;InProgress;2026-09-20;2026-10-06;Ferretería Técnica Caribe (ficticio);4501778463;Scope: eskin;;COP;;NO;SI
+18001;W67;material;Closed;2026-09-15;2026-10-01;Extrusiones del Norte S.A.S. (ficticio);4501779525;Perfiles de aluminio 6063 T5 para cielos y fachada;;COP;;NO;SI
+18002;W67;material;Closed;2026-09-28;2026-10-14;Vidrios Templados del Caribe (ficticio);4501740456;Vidrio laminado para barandas de terraza;;COP;;NO;SI
+18003;W67;material;Closed;2026-10-05;2026-10-21;Selladores Industriales Ltda. (ficticio);4501797328;Silicona estructural y cinta para pegado de vidrio;;COP;;NO;SI
+18004;W67;material;Closed;2026-10-14;2026-10-30;Sumatec S.A.S. (ficticio);4501754992;Tornillería y accesorios de fijación;;COP;;NO;SI
+18005;W67;material;InTransit;2026-10-22;2026-11-07;Aceros Inoxidables de Colombia (ficticio);4501747772;Acero inoxidable 316 para portones;;COP;;NO;SI
+18006;W67;material;Purchasing;2026-11-03;2026-11-19;Herrajes Arquitectónicos S.A.S. (ficticio);4501751773;Herrajes para puertas y portones;;COP;;NO;SI
+18007;W67;material;Purchasing;2026-11-06;2026-11-22;Montajes y Maquilas S.A.S. (ficticio);4501763288;Materiales de instalación en obra;;COP;;NO;SI

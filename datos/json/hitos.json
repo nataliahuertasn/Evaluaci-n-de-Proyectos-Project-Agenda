@@ -1,0 +1,44 @@
+[
+    {
+        "id":  "kickoff",
+        "nombre":  "Kick off",
+        "peso":  0,
+        "orden":  1
+    },
+    {
+        "id":  "sdcp",
+        "nombre":  "SD/CP",
+        "peso":  0.25,
+        "orden":  2
+    },
+    {
+        "id":  "procurement",
+        "nombre":  "Material procurement",
+        "peso":  0.05,
+        "orden":  3
+    },
+    {
+        "id":  "fab_drawings",
+        "nombre":  "Fabrication drawings",
+        "peso":  0.25,
+        "orden":  4
+    },
+    {
+        "id":  "production",
+        "nombre":  "Production",
+        "peso":  0.3,
+        "orden":  5
+    },
+    {
+        "id":  "inst_drawings",
+        "nombre":  "Installation drawings",
+        "peso":  0.1,
+        "orden":  6
+    },
+    {
+        "id":  "shipping",
+        "nombre":  "Shipping",
+        "peso":  0.05,
+        "orden":  7
+    }
+]

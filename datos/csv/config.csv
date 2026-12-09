@@ -1,0 +1,8 @@
+﻿clave;valor;descripcion
+umbral_verde;0.95;CPI y SPI desde este valor son verdes
+umbral_rojo;0.85;CPI y SPI por debajo de este valor son rojos
+trm_referencia;3950;TRM estimada para registros sin TRM. Siempre se muestra como estimada
+prorrateo_por_defecto;SI;Si las compras globales se reparten entre scopes por defecto
+secciones_compras;materials,packing,transportation;Secciones que se pagan con compras: base del CPI de compras
+dias_milestones_al_dia;7;Días máximos sin actualizar milestones para considerarlos al día
+fecha_corte;2026-11-10;Fecha de corte de los datos de ejemplo

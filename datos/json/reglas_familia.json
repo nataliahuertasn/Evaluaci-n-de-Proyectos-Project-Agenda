@@ -1,0 +1,170 @@
+[
+    {
+        "id":  "R01",
+        "palabra":  "SUBLIMADO",
+        "familia_id":  "pintura",
+        "prioridad":  10
+    },
+    {
+        "id":  "R02",
+        "palabra":  "PAINT",
+        "familia_id":  "pintura",
+        "prioridad":  20
+    },
+    {
+        "id":  "R03",
+        "palabra":  "PINTURA",
+        "familia_id":  "pintura",
+        "prioridad":  30
+    },
+    {
+        "id":  "R04",
+        "palabra":  "DURANAR",
+        "familia_id":  "pintura",
+        "prioridad":  40
+    },
+    {
+        "id":  "R05",
+        "palabra":  "ANODIZADO",
+        "familia_id":  "pintura",
+        "prioridad":  50
+    },
+    {
+        "id":  "R06",
+        "palabra":  "TRANSPORTE",
+        "familia_id":  "logistica",
+        "prioridad":  60
+    },
+    {
+        "id":  "R07",
+        "palabra":  "AGENCIAMIENTO",
+        "familia_id":  "logistica",
+        "prioridad":  70
+    },
+    {
+        "id":  "R08",
+        "palabra":  "EXPO",
+        "familia_id":  "logistica",
+        "prioridad":  80
+    },
+    {
+        "id":  "R09",
+        "palabra":  "EMBALAJE",
+        "familia_id":  "logistica",
+        "prioridad":  90
+    },
+    {
+        "id":  "R10",
+        "palabra":  "FLETE",
+        "familia_id":  "logistica",
+        "prioridad":  100
+    },
+    {
+        "id":  "R11",
+        "palabra":  "SOLDADURA",
+        "familia_id":  "consumibles",
+        "prioridad":  110
+    },
+    {
+        "id":  "R12",
+        "palabra":  "TOBERA",
+        "familia_id":  "consumibles",
+        "prioridad":  120
+    },
+    {
+        "id":  "R13",
+        "palabra":  "DISCO",
+        "familia_id":  "consumibles",
+        "prioridad":  130
+    },
+    {
+        "id":  "R14",
+        "palabra":  "SHEET",
+        "familia_id":  "laminas",
+        "prioridad":  140
+    },
+    {
+        "id":  "R15",
+        "palabra":  "PLANK",
+        "familia_id":  "laminas",
+        "prioridad":  150
+    },
+    {
+        "id":  "R16",
+        "palabra":  "LAMINA",
+        "familia_id":  "laminas",
+        "prioridad":  160
+    },
+    {
+        "id":  "R17",
+        "palabra":  "PANEL",
+        "familia_id":  "laminas",
+        "prioridad":  170
+    },
+    {
+        "id":  "R18",
+        "palabra":  "TUBE",
+        "familia_id":  "perfileria",
+        "prioridad":  180
+    },
+    {
+        "id":  "R19",
+        "palabra":  "PROFILE",
+        "familia_id":  "perfileria",
+        "prioridad":  190
+    },
+    {
+        "id":  "R20",
+        "palabra":  "PERFIL",
+        "familia_id":  "perfileria",
+        "prioridad":  200
+    },
+    {
+        "id":  "R21",
+        "palabra":  "6063",
+        "familia_id":  "perfileria",
+        "prioridad":  210
+    },
+    {
+        "id":  "R22",
+        "palabra":  "6061",
+        "familia_id":  "perfileria",
+        "prioridad":  220
+    },
+    {
+        "id":  "R23",
+        "palabra":  "BOLT",
+        "familia_id":  "tornilleria",
+        "prioridad":  230
+    },
+    {
+        "id":  "R24",
+        "palabra":  "SCREW",
+        "familia_id":  "tornilleria",
+        "prioridad":  240
+    },
+    {
+        "id":  "R25",
+        "palabra":  "TORNILLO",
+        "familia_id":  "tornilleria",
+        "prioridad":  250
+    },
+    {
+        "id":  "R26",
+        "palabra":  "ANCLAJE",
+        "familia_id":  "tornilleria",
+        "prioridad":  260
+    },
+    {
+        "id":  "R27",
+        "palabra":  "MAQUILA",
+        "familia_id":  "servicios",
+        "prioridad":  270
+    },
+    {
+        "id":  "R28",
+        "palabra":  "SERVICIO",
+        "familia_id":  "servicios",
+        "prioridad":  280
+    }
+]

@@ -1,0 +1,37 @@
+[
+    {
+        "clave":  "umbral_verde",
+        "valor":  "0.95",
+        "descripcion":  "CPI y SPI desde este valor son verdes"
+    },
+    {
+        "clave":  "umbral_rojo",
+        "valor":  "0.85",
+        "descripcion":  "CPI y SPI por debajo de este valor son rojos"
+    },
+    {
+        "clave":  "trm_referencia",
+        "valor":  "3950",
+        "descripcion":  "TRM estimada para registros sin TRM. Siempre se muestra como estimada"
+    },
+    {
+        "clave":  "prorrateo_por_defecto",
+        "valor":  "SI",
+        "descripcion":  "Si las compras globales se reparten entre scopes por defecto"
+    },
+    {
+        "clave":  "secciones_compras",
+        "valor":  "materials,packing,transportation",
+        "descripcion":  "Secciones que se pagan con compras: base del CPI de compras"
+    },
+    {
+        "clave":  "dias_milestones_al_dia",
+        "valor":  "7",
+        "descripcion":  "Días máximos sin actualizar milestones para considerarlos al día"
+    },
+    {
+        "clave":  "fecha_corte",
+        "valor":  "2026-11-10",
+        "descripcion":  "Fecha de corte de los datos de ejemplo"
+    }
+]

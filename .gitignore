@@ -1,0 +1,6 @@
+_*.html
+_*.mp4
+~$*
+*.tmp
+Thumbs.db
+desktop.ini

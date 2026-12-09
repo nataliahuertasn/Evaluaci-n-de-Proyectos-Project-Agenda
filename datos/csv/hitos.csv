@@ -1,0 +1,8 @@
+﻿id;nombre;peso;orden
+kickoff;Kick off;0;1
+sdcp;SD/CP;0,25;2
+procurement;Material procurement;0,05;3
+fab_drawings;Fabrication drawings;0,25;4
+production;Production;0,3;5
+inst_drawings;Installation drawings;0,1;6
+shipping;Shipping;0,05;7

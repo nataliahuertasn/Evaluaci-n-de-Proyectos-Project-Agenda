@@ -1,0 +1,37 @@
+[
+    {
+        "id":  "492-V1",
+        "proyecto_id":  "492",
+        "version":  "3261.01",
+        "nombre":  "Pendry Group 2",
+        "estado":  "Aprobada",
+        "fecha_aprobacion":  "2025-06-12",
+        "trm_cotizacion":  3700
+    },
+    {
+        "id":  "7810-V2",
+        "proyecto_id":  "7810",
+        "version":  "V2",
+        "estado":  "Aprobada",
+        "fecha_aprobacion":  "2026-01-20",
+        "trm_cotizacion":  null
+    },
+    {
+        "id":  "W67-V1",
+        "proyecto_id":  "W67",
+        "version":  "3307.01",
+        "nombre":  "Residence Washington 67 (ficticia)",
+        "estado":  "Aprobada",
+        "fecha_aprobacion":  "2026-05-28",
+        "trm_cotizacion":  3700
+    },
+    {
+        "id":  "7288-V7",
+        "proyecto_id":  "7288",
+        "version":  "7288.07",
+        "nombre":  "Copley Place",
+        "estado":  "Aprobada",
+        "fecha_aprobacion":  null,
+        "trm_cotizacion":  3000
+    }
+]

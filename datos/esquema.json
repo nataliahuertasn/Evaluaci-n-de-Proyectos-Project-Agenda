@@ -1,0 +1,1157 @@
+{
+    "proyectos":  [
+                      {
+                          "campo":  "id",
+                          "tipo":  "texto",
+                          "obligatorio":  "Sí",
+                          "descripcion":  "Código del proyecto en Project Agenda (columna Refer.)",
+                          "ejemplo":  "492"
+                      },
+                      {
+                          "campo":  "codigo_sap",
+                          "tipo":  "texto",
+                          "obligatorio":  "Sí",
+                          "descripcion":  "Código SAP del proyecto",
+                          "ejemplo":  "55001132"
+                      },
+                      {
+                          "campo":  "nombre",
+                          "tipo":  "texto",
+                          "obligatorio":  "Sí",
+                          "descripcion":  "Nombre del proyecto",
+                          "ejemplo":  "Pendry Group 1"
+                      },
+                      {
+                          "campo":  "cliente",
+                          "tipo":  "texto",
+                          "obligatorio":  "Sí",
+                          "descripcion":  "Cliente",
+                          "ejemplo":  "Componenti"
+                      },
+                      {
+                          "campo":  "pm",
+                          "tipo":  "texto",
+                          "obligatorio":  "No",
+                          "descripcion":  "Project manager",
+                          "ejemplo":  "Alejandra Sepúlveda"
+                      },
+                      {
+                          "campo":  "oferta",
+                          "tipo":  "texto",
+                          "obligatorio":  "No",
+                          "descripcion":  "Número de oferta (Project Offer)",
+                          "ejemplo":  "19899350"
+                      },
+                      {
+                          "campo":  "tipo",
+                          "tipo":  "texto",
+                          "obligatorio":  "Sí",
+                          "descripcion":  "internacional o nacional",
+                          "ejemplo":  "internacional"
+                      },
+                      {
+                          "campo":  "moneda_venta",
+                          "tipo":  "texto",
+                          "obligatorio":  "Sí",
+                          "descripcion":  "USD o COP",
+                          "ejemplo":  "USD"
+                      },
+                      {
+                          "campo":  "trm_cotizacion",
+                          "tipo":  "número",
+                          "obligatorio":  "Sí si vende en USD",
+                          "descripcion":  "TRM de la cotización aprobada (Sales Exch. Rates)",
+                          "ejemplo":  "3700"
+                      },
+                      {
+                          "campo":  "fecha_inicio",
+                          "tipo":  "fecha",
+                          "obligatorio":  "Sí",
+                          "descripcion":  "Inicio del proyecto (AAAA-MM-DD)",
+                          "ejemplo":  "2025-07-01"
+                      },
+                      {
+                          "campo":  "fecha_fin_plan",
+                          "tipo":  "fecha",
+                          "obligatorio":  "Sí",
+                          "descripcion":  "Fin planeado",
+                          "ejemplo":  "2026-12-15"
+                      },
+                      {
+                          "campo":  "estado",
+                          "tipo":  "texto",
+                          "obligatorio":  "Sí",
+                          "descripcion":  "En ejecución o Cerrado",
+                          "ejemplo":  "En ejecución"
+                      }
+                  ],
+    "cotizacion_versiones":  [
+                                 {
+                                     "campo":  "id",
+                                     "tipo":  "texto",
+                                     "obligatorio":  "Sí",
+                                     "descripcion":  "Identificador de la versión",
+                                     "ejemplo":  "492-V3"
+                                 },
+                                 {
+                                     "campo":  "proyecto_id",
+                                     "tipo":  "texto",
+                                     "obligatorio":  "Sí",
+                                     "descripcion":  "Proyecto al que pertenece",
+                                     "ejemplo":  "492"
+                                 },
+                                 {
+                                     "campo":  "version",
+                                     "tipo":  "texto",
+                                     "obligatorio":  "Sí",
+                                     "descripcion":  "Número de la cotización (pestaña QUOTES, columna ID)",
+                                     "ejemplo":  "3261.01"
+                                 },
+                                 {
+                                     "campo":  "nombre",
+                                     "tipo":  "texto",
+                                     "obligatorio":  "No",
+                                     "descripcion":  "Nombre de la cotización (pestaña QUOTES, columna Name)",
+                                     "ejemplo":  "Pendry Group 2"
+                                 },
+                                 {
+                                     "campo":  "estado",
+                                     "tipo":  "texto",
+                                     "obligatorio":  "Sí",
+                                     "descripcion":  "Aprobada u Obsoleta. Solo la Aprobada es línea base",
+                                     "ejemplo":  "Aprobada"
+                                 },
+                                 {
+                                     "campo":  "fecha_aprobacion",
+                                     "tipo":  "fecha",
+                                     "obligatorio":  "Sí",
+                                     "descripcion":  "Fecha en que se aprobó y se congeló",
+                                     "ejemplo":  "2025-06-12"
+                                 },
+                                 {
+                                     "campo":  "trm_cotizacion",
+                                     "tipo":  "número",
+                                     "obligatorio":  "Sí si vende en USD",
+                                     "descripcion":  "TRM con la que se armó la venta",
+                                     "ejemplo":  "3700"
+                                 }
+                             ],
+    "scope_groups":  [
+                         {
+                             "campo":  "id",
+                             "tipo":  "texto",
+                             "obligatorio":  "Sí",
+                             "descripcion":  "Identificador del scope group",
+                             "ejemplo":  "492-SG1"
+                         },
+                         {
+                             "campo":  "proyecto_id",
+                             "tipo":  "texto",
+                             "obligatorio":  "Sí",
+                             "descripcion":  "Proyecto",
+                             "ejemplo":  "492"
+                         },
+                         {
+                             "campo":  "nombre",
+                             "tipo":  "texto",
+                             "obligatorio":  "Sí",
+                             "descripcion":  "Nombre del scope group (pestaña MILESTONES)",
+                             "ejemplo":  "Pool deck fins (Lvl 12)"
+                         },
+                         {
+                             "campo":  "alias_notas",
+                             "tipo":  "texto",
+                             "obligatorio":  "No",
+                             "descripcion":  "Palabras con que aparece en las notas de compras, separadas por coma",
+                             "ejemplo":  "pool deck, fins lvl 12"
+                         }
+                     ],
+    "items":  [
+                  {
+                      "campo":  "id",
+                      "tipo":  "texto",
+                      "obligatorio":  "Sí",
+                      "descripcion":  "Identificador del ítem",
+                      "ejemplo":  "492-I1"
+                  },
+                  {
+                      "campo":  "proyecto_id",
+                      "tipo":  "texto",
+                      "obligatorio":  "Sí",
+                      "descripcion":  "Proyecto",
+                      "ejemplo":  "492"
+                  },
+                  {
+                      "campo":  "version_id",
+                      "tipo":  "texto",
+                      "obligatorio":  "Sí",
+                      "descripcion":  "Versión de cotización",
+                      "ejemplo":  "492-V3"
+                  },
+                  {
+                      "campo":  "numero",
+                      "tipo":  "número",
+                      "obligatorio":  "Sí",
+                      "descripcion":  "Número del ítem en la cotización (#)",
+                      "ejemplo":  "1"
+                  },
+                  {
+                      "campo":  "descripcion",
+                      "tipo":  "texto",
+                      "obligatorio":  "Sí",
+                      "descripcion":  "Descripción del ítem",
+                      "ejemplo":  "VERTICAL FINS (WOOD SLATS) AT POOL DECK"
+                  },
+                  {
+                      "campo":  "categoria",
+                      "tipo":  "texto",
+                      "obligatorio":  "Sí",
+                      "descripcion":  "Fins Facade, Architectural Louver, E",
+                      "ejemplo":  "Skin..."
+                  },
+                  {
+                      "campo":  "cantidad",
+                      "tipo":  "número",
+                      "obligatorio":  "Sí",
+                      "descripcion":  "Cantidad (QTY)",
+                      "ejemplo":  "2609"
+                  },
+                  {
+                      "campo":  "unidad",
+                      "tipo":  "texto",
+                      "obligatorio":  "Sí",
+                      "descripcion":  "Unidad de la cantidad",
+                      "ejemplo":  "ft2"
+                  },
+                  {
+                      "campo":  "costo_cop",
+                      "tipo":  "número",
+                      "obligatorio":  "Sí",
+                      "descripcion":  "Costo total del ítem en COP",
+                      "ejemplo":  "302534089"
+                  },
+                  {
+                      "campo":  "costo_usd",
+                      "tipo":  "número",
+                      "obligatorio":  "Si vende en USD",
+                      "descripcion":  "Costo en USD como lo muestra la cotización",
+                      "ejemplo":  "81765.97"
+                  },
+                  {
+                      "campo":  "margen",
+                      "tipo":  "número",
+                      "obligatorio":  "Sí",
+                      "descripcion":  "Margen sobre el precio, de 0 a 1",
+                      "ejemplo":  "0.2006"
+                  },
+                  {
+                      "campo":  "precio_venta",
+                      "tipo":  "número",
+                      "obligatorio":  "Sí",
+                      "descripcion":  "Precio de venta en la moneda de venta",
+                      "ejemplo":  "102284.05"
+                  },
+                  {
+                      "campo":  "scope_group_id",
+                      "tipo":  "texto",
+                      "obligatorio":  "No",
+                      "descripcion":  "Scope group al que pertenece. Vacío = pendiente de asignar",
+                      "ejemplo":  "492-SG1"
+                  },
+                  {
+                      "campo":  "ficticio",
+                      "tipo":  "sí/no",
+                      "obligatorio":  "No",
+                      "descripcion":  "SI si el dato es de ejemplo",
+                      "ejemplo":  "NO"
+                  }
+              ],
+    "costos_seccion":  [
+                           {
+                               "campo":  "item_id",
+                               "tipo":  "texto",
+                               "obligatorio":  "Sí",
+                               "descripcion":  "Ítem",
+                               "ejemplo":  "492-I1"
+                           },
+                           {
+                               "campo":  "seccion",
+                               "tipo":  "texto",
+                               "obligatorio":  "Sí",
+                               "descripcion":  "materials, engineering, fabrication, packing, transportation, installation u other",
+                               "ejemplo":  "fabrication"
+                           },
+                           {
+                               "campo":  "costo_cop",
+                               "tipo":  "número",
+                               "obligatorio":  "Sí",
+                               "descripcion":  "Costo de la sección en COP",
+                               "ejemplo":  "90760227"
+                           },
+                           {
+                               "campo":  "ficticio",
+                               "tipo":  "sí/no",
+                               "obligatorio":  "No",
+                               "descripcion":  "SI si el dato es de ejemplo",
+                               "ejemplo":  "SI"
+                           }
+                       ],
+    "materiales_cotizados":  [
+                                 {
+                                     "campo":  "seccion",
+                                     "tipo":  "texto",
+                                     "obligatorio":  "No",
+                                     "descripcion":  "Sección del presupuesto del ítem: materials (vacío), engineering, fabrication, packing, transportation, installation u other",
+                                     "ejemplo":  "materials"
+                                 },
+                                 {
+                                     "campo":  "id",
+                                     "tipo":  "texto",
+                                     "obligatorio":  "Sí",
+                                     "descripcion":  "Identificador de la línea",
+                                     "ejemplo":  "492-I1-M1"
+                                 },
+                                 {
+                                     "campo":  "item_id",
+                                     "tipo":  "texto",
+                                     "obligatorio":  "Sí",
+                                     "descripcion":  "Ítem de la cotización",
+                                     "ejemplo":  "492-I1"
+                                 },
+                                 {
+                                     "campo":  "numero",
+                                     "tipo":  "número",
+                                     "obligatorio":  "Sí",
+                                     "descripcion":  "Número de la línea (#)",
+                                     "ejemplo":  "1"
+                                 },
+                                 {
+                                     "campo":  "nombre",
+                                     "tipo":  "texto",
+                                     "obligatorio":  "Sí",
+                                     "descripcion":  "Nombre del material tal como se escribió",
+                                     "ejemplo":  "ALUMINUM TUBE AA6061 T6"
+                                 },
+                                 {
+                                     "campo":  "peso_unitario",
+                                     "tipo":  "número",
+                                     "obligatorio":  "No",
+                                     "descripcion":  "Peso por unidad (Weight). Vacío si no aplica",
+                                     "ejemplo":  "32.7"
+                                 },
+                                 {
+                                     "campo":  "cantidad",
+                                     "tipo":  "número",
+                                     "obligatorio":  "Sí",
+                                     "descripcion":  "Cantidad (Qty)",
+                                     "ejemplo":  "150"
+                                 },
+                                 {
+                                     "campo":  "unidad",
+                                     "tipo":  "texto",
+                                     "obligatorio":  "Sí",
+                                     "descripcion":  "kg, qt, gl...",
+                                     "ejemplo":  "kg"
+                                 },
+                                 {
+                                     "campo":  "costo_unitario_cop",
+                                     "tipo":  "número",
+                                     "obligatorio":  "Sí",
+                                     "descripcion":  "Costo unitario en COP (Cost)",
+                                     "ejemplo":  "17200"
+                                 },
+                                 {
+                                     "campo":  "parcial_cop",
+                                     "tipo":  "número",
+                                     "obligatorio":  "Sí",
+                                     "descripcion":  "Parcial: peso × cantidad × costo, o cantidad × costo si no hay peso",
+                                     "ejemplo":  "84366000"
+                                 },
+                                 {
+                                     "campo":  "familia_id",
+                                     "tipo":  "texto",
+                                     "obligatorio":  "No",
+                                     "descripcion":  "Familia asignada. Vacío = se sugiere por reglas",
+                                     "ejemplo":  "perfileria"
+                                 },
+                                 {
+                                     "campo":  "ficticio",
+                                     "tipo":  "sí/no",
+                                     "obligatorio":  "No",
+                                     "descripcion":  "SI si el dato es de ejemplo",
+                                     "ejemplo":  "NO"
+                                 }
+                             ],
+    "change_orders":  [
+                          {
+                              "campo":  "id",
+                              "tipo":  "texto",
+                              "obligatorio":  "Sí",
+                              "descripcion":  "Identificador",
+                              "ejemplo":  "492-CO10"
+                          },
+                          {
+                              "campo":  "proyecto_id",
+                              "tipo":  "texto",
+                              "obligatorio":  "Sí",
+                              "descripcion":  "Proyecto",
+                              "ejemplo":  "492"
+                          },
+                          {
+                              "campo":  "scope_group_id",
+                              "tipo":  "texto",
+                              "obligatorio":  "Sí",
+                              "descripcion":  "Scope group al que suma",
+                              "ejemplo":  "492-SG3"
+                          },
+                          {
+                              "campo":  "numero",
+                              "tipo":  "texto",
+                              "obligatorio":  "Sí",
+                              "descripcion":  "Número del CO",
+                              "ejemplo":  "CO#10"
+                          },
+                          {
+                              "campo":  "descripcion",
+                              "tipo":  "texto",
+                              "obligatorio":  "Sí",
+                              "descripcion":  "Descripción",
+                              "ejemplo":  "Unitized system sail"
+                          },
+                          {
+                              "campo":  "fecha",
+                              "tipo":  "fecha",
+                              "obligatorio":  "No",
+                              "descripcion":  "Fecha de aprobación",
+                              "ejemplo":  "2026-03-01"
+                          },
+                          {
+                              "campo":  "estado",
+                              "tipo":  "texto",
+                              "obligatorio":  "Sí",
+                              "descripcion":  "Aprobado, Pendiente o Negado",
+                              "ejemplo":  "Aprobado"
+                          },
+                          {
+                              "campo":  "costo_cop",
+                              "tipo":  "número",
+                              "obligatorio":  "Sí",
+                              "descripcion":  "Costo que agrega en COP",
+                              "ejemplo":  "0"
+                          },
+                          {
+                              "campo":  "precio_venta",
+                              "tipo":  "número",
+                              "obligatorio":  "Sí",
+                              "descripcion":  "Precio que agrega en la moneda de venta",
+                              "ejemplo":  "0"
+                          }
+                      ],
+    "hitos":  [
+                  {
+                      "campo":  "id",
+                      "tipo":  "texto",
+                      "obligatorio":  "Sí",
+                      "descripcion":  "Identificador del hito",
+                      "ejemplo":  "production"
+                  },
+                  {
+                      "campo":  "nombre",
+                      "tipo":  "texto",
+                      "obligatorio":  "Sí",
+                      "descripcion":  "Nombre como en Project Agenda",
+                      "ejemplo":  "Production"
+                  },
+                  {
+                      "campo":  "peso",
+                      "tipo":  "número",
+                      "obligatorio":  "Sí",
+                      "descripcion":  "Peso de 0 a 1. Todos deben sumar 1",
+                      "ejemplo":  "0.30"
+                  },
+                  {
+                      "campo":  "orden",
+                      "tipo":  "número",
+                      "obligatorio":  "Sí",
+                      "descripcion":  "Orden de las columnas",
+                      "ejemplo":  "5"
+                  }
+              ],
+    "milestones":  [
+                       {
+                           "campo":  "proyecto_id",
+                           "tipo":  "texto",
+                           "obligatorio":  "Sí",
+                           "descripcion":  "Proyecto",
+                           "ejemplo":  "492"
+                       },
+                       {
+                           "campo":  "scope_group_id",
+                           "tipo":  "texto",
+                           "obligatorio":  "Sí",
+                           "descripcion":  "Scope group",
+                           "ejemplo":  "492-SG1"
+                       },
+                       {
+                           "campo":  "hito_id",
+                           "tipo":  "texto",
+                           "obligatorio":  "Sí",
+                           "descripcion":  "Hito",
+                           "ejemplo":  "production"
+                       },
+                       {
+                           "campo":  "porcentaje",
+                           "tipo":  "número",
+                           "obligatorio":  "Sí",
+                           "descripcion":  "Avance del hito de 0 a 1",
+                           "ejemplo":  "0.8"
+                       },
+                       {
+                           "campo":  "fecha_planeada",
+                           "tipo":  "fecha",
+                           "obligatorio":  "No",
+                           "descripcion":  "Fecha en que se planeó cumplirlo (para el avance planeado)",
+                           "ejemplo":  "2026-06-30"
+                       },
+                       {
+                           "campo":  "fecha_real",
+                           "tipo":  "fecha",
+                           "obligatorio":  "No",
+                           "descripcion":  "Fecha en que se cumplió al 100 %",
+                           "ejemplo":  "2026-07-12"
+                       },
+                       {
+                           "campo":  "actualizado_en",
+                           "tipo":  "fecha",
+                           "obligatorio":  "No",
+                           "descripcion":  "Última actualización del dato",
+                           "ejemplo":  "2026-11-07"
+                       },
+                       {
+                           "campo":  "ficticio",
+                           "tipo":  "sí/no",
+                           "obligatorio":  "No",
+                           "descripcion":  "SI si el dato es de ejemplo",
+                           "ejemplo":  "SI"
+                       }
+                   ],
+    "compras":  [
+                    {
+                        "campo":  "id",
+                        "tipo":  "texto",
+                        "obligatorio":  "Sí",
+                        "descripcion":  "Purchase ID",
+                        "ejemplo":  "17489"
+                    },
+                    {
+                        "campo":  "proyecto_id",
+                        "tipo":  "texto",
+                        "obligatorio":  "Sí",
+                        "descripcion":  "Proyecto",
+                        "ejemplo":  "492"
+                    },
+                    {
+                        "campo":  "tipo",
+                        "tipo":  "texto",
+                        "obligatorio":  "Sí",
+                        "descripcion":  "material, service o comex services",
+                        "ejemplo":  "service"
+                    },
+                    {
+                        "campo":  "estado",
+                        "tipo":  "texto",
+                        "obligatorio":  "Sí",
+                        "descripcion":  "Purchasing, InProgress, InTransit o Closed",
+                        "ejemplo":  "Purchasing"
+                    },
+                    {
+                        "campo":  "fecha_solicitud",
+                        "tipo":  "fecha",
+                        "obligatorio":  "Sí",
+                        "descripcion":  "Req date",
+                        "ejemplo":  "2026-11-06"
+                    },
+                    {
+                        "campo":  "fecha_entrega",
+                        "tipo":  "fecha",
+                        "obligatorio":  "No",
+                        "descripcion":  "Due date",
+                        "ejemplo":  "2026-11-22"
+                    },
+                    {
+                        "campo":  "proveedor",
+                        "tipo":  "texto",
+                        "obligatorio":  "No",
+                        "descripcion":  "Proveedor",
+                        "ejemplo":  "Tecnoglass S.A.S."
+                    },
+                    {
+                        "campo":  "orden_compra",
+                        "tipo":  "texto",
+                        "obligatorio":  "No",
+                        "descripcion":  "Orden de compra SAP",
+                        "ejemplo":  "4501700903"
+                    },
+                    {
+                        "campo":  "notas",
+                        "tipo":  "texto",
+                        "obligatorio":  "No",
+                        "descripcion":  "Notas tal como están. Aquí suele venir el scope y la TRM",
+                        "ejemplo":  "Scope: Condo entry - trims"
+                    },
+                    {
+                        "campo":  "scope_group_id",
+                        "tipo":  "texto",
+                        "obligatorio":  "No",
+                        "descripcion":  "Scope asignado. Hoy vacío: se sugiere a partir de las notas",
+                        "ejemplo":  ""
+                    },
+                    {
+                        "campo":  "moneda_original",
+                        "tipo":  "texto",
+                        "obligatorio":  "Sí",
+                        "descripcion":  "Moneda en que se negoció: COP o USD",
+                        "ejemplo":  "COP"
+                    },
+                    {
+                        "campo":  "trm",
+                        "tipo":  "número",
+                        "obligatorio":  "No",
+                        "descripcion":  "TRM si la compra fue en USD. Si falta se marca con alerta",
+                        "ejemplo":  "3185.01"
+                    },
+                    {
+                        "campo":  "es_importacion",
+                        "tipo":  "sí/no",
+                        "obligatorio":  "No",
+                        "descripcion":  "Is it an import?",
+                        "ejemplo":  "NO"
+                    },
+                    {
+                        "campo":  "ficticio",
+                        "tipo":  "sí/no",
+                        "obligatorio":  "No",
+                        "descripcion":  "SI si el dato es de ejemplo",
+                        "ejemplo":  "NO"
+                    }
+                ],
+    "compra_lineas":  [
+                          {
+                              "campo":  "id",
+                              "tipo":  "texto",
+                              "obligatorio":  "Sí",
+                              "descripcion":  "Identificador de la línea",
+                              "ejemplo":  "17489-3"
+                          },
+                          {
+                              "campo":  "compra_id",
+                              "tipo":  "texto",
+                              "obligatorio":  "Sí",
+                              "descripcion":  "Purchase ID",
+                              "ejemplo":  "17489"
+                          },
+                          {
+                              "campo":  "indice",
+                              "tipo":  "número",
+                              "obligatorio":  "Sí",
+                              "descripcion":  "Index",
+                              "ejemplo":  "3"
+                          },
+                          {
+                              "campo":  "codigo",
+                              "tipo":  "texto",
+                              "obligatorio":  "No",
+                              "descripcion":  "Código SAP del material",
+                              "ejemplo":  "30105239"
+                          },
+                          {
+                              "campo":  "item",
+                              "tipo":  "texto",
+                              "obligatorio":  "Sí",
+                              "descripcion":  "Descripción del ítem comprado",
+                              "ejemplo":  "Servicio sublimado ESM-416"
+                          },
+                          {
+                              "campo":  "cantidad",
+                              "tipo":  "número",
+                              "obligatorio":  "Sí",
+                              "descripcion":  "Cantidad",
+                              "ejemplo":  "2"
+                          },
+                          {
+                              "campo":  "unidad",
+                              "tipo":  "texto",
+                              "obligatorio":  "No",
+                              "descripcion":  "Unidad",
+                              "ejemplo":  "un"
+                          },
+                          {
+                              "campo":  "precio_unitario_cop",
+                              "tipo":  "número",
+                              "obligatorio":  "Sí",
+                              "descripcion":  "Precio unitario en COP",
+                              "ejemplo":  "133330"
+                          },
+                          {
+                              "campo":  "subtotal_cop",
+                              "tipo":  "número",
+                              "obligatorio":  "Sí",
+                              "descripcion":  "Subtotal en COP",
+                              "ejemplo":  "266660"
+                          },
+                          {
+                              "campo":  "familia_id",
+                              "tipo":  "texto",
+                              "obligatorio":  "No",
+                              "descripcion":  "Familia asignada. Vacío = se sugiere por reglas",
+                              "ejemplo":  "pintura"
+                          },
+                          {
+                              "campo":  "estado_material",
+                              "tipo":  "texto",
+                              "obligatorio":  "No",
+                              "descripcion":  "comprado, en_stock o consumido",
+                              "ejemplo":  "comprado"
+                          },
+                          {
+                              "campo":  "ficticio",
+                              "tipo":  "sí/no",
+                              "obligatorio":  "No",
+                              "descripcion":  "SI si el dato es de ejemplo",
+                              "ejemplo":  "NO"
+                          }
+                      ],
+    "facturas":  [
+                     {
+                         "campo":  "id",
+                         "tipo":  "texto",
+                         "obligatorio":  "Sí",
+                         "descripcion":  "ID de la factura",
+                         "ejemplo":  "10108"
+                     },
+                     {
+                         "campo":  "proyecto_id",
+                         "tipo":  "texto",
+                         "obligatorio":  "Sí",
+                         "descripcion":  "Proyecto",
+                         "ejemplo":  "492"
+                     },
+                     {
+                         "campo":  "item_id",
+                         "tipo":  "texto",
+                         "obligatorio":  "Sí",
+                         "descripcion":  "Ítem de la cotización facturado",
+                         "ejemplo":  "492-I4"
+                     },
+                     {
+                         "campo":  "concepto",
+                         "tipo":  "texto",
+                         "obligatorio":  "Sí",
+                         "descripcion":  "GOOD, SERVICE o proforma. Las proformas no cuentan",
+                         "ejemplo":  "GOOD"
+                     },
+                     {
+                         "campo":  "estado",
+                         "tipo":  "texto",
+                         "obligatorio":  "Sí",
+                         "descripcion":  "Billed o Closed",
+                         "ejemplo":  "Billed"
+                     },
+                     {
+                         "campo":  "fecha_emision",
+                         "tipo":  "fecha",
+                         "obligatorio":  "Sí",
+                         "descripcion":  "Issue date",
+                         "ejemplo":  "2026-10-27"
+                     },
+                     {
+                         "campo":  "moneda",
+                         "tipo":  "texto",
+                         "obligatorio":  "Sí",
+                         "descripcion":  "USD o COP",
+                         "ejemplo":  "USD"
+                     },
+                     {
+                         "campo":  "total",
+                         "tipo":  "número",
+                         "obligatorio":  "Sí",
+                         "descripcion":  "Total facturado",
+                         "ejemplo":  "51907.12"
+                     },
+                     {
+                         "campo":  "trm",
+                         "tipo":  "número",
+                         "obligatorio":  "Si es USD",
+                         "descripcion":  "TRM de la factura. Si falta se marca con alerta",
+                         "ejemplo":  "3882"
+                     },
+                     {
+                         "campo":  "trm_ficticia",
+                         "tipo":  "sí/no",
+                         "obligatorio":  "No",
+                         "descripcion":  "SI si la TRM es de ejemplo",
+                         "ejemplo":  "SI"
+                     },
+                     {
+                         "campo":  "ficticio",
+                         "tipo":  "sí/no",
+                         "obligatorio":  "No",
+                         "descripcion":  "SI si la factura es de ejemplo",
+                         "ejemplo":  "NO"
+                     }
+                 ],
+    "familias":  [
+                     {
+                         "campo":  "id",
+                         "tipo":  "texto",
+                         "obligatorio":  "Sí",
+                         "descripcion":  "Identificador de la familia",
+                         "ejemplo":  "perfileria"
+                     },
+                     {
+                         "campo":  "nombre",
+                         "tipo":  "texto",
+                         "obligatorio":  "Sí",
+                         "descripcion":  "Nombre visible",
+                         "ejemplo":  "Perfilería / extrusiones de aluminio"
+                     },
+                     {
+                         "campo":  "seccion_referencia",
+                         "tipo":  "texto",
+                         "obligatorio":  "Sí",
+                         "descripcion":  "Sección de costo contra la que se compara si no hay materiales cotizados de esa familia",
+                         "ejemplo":  "materials"
+                     }
+                 ],
+    "reglas_familia":  [
+                           {
+                               "campo":  "id",
+                               "tipo":  "texto",
+                               "obligatorio":  "Sí",
+                               "descripcion":  "Identificador",
+                               "ejemplo":  "R01"
+                           },
+                           {
+                               "campo":  "palabra",
+                               "tipo":  "texto",
+                               "obligatorio":  "Sí",
+                               "descripcion":  "Palabra o código que se busca en la descripción (sin importar mayúsculas)",
+                               "ejemplo":  "SHEET"
+                           },
+                           {
+                               "campo":  "familia_id",
+                               "tipo":  "texto",
+                               "obligatorio":  "Sí",
+                               "descripcion":  "Familia que se sugiere",
+                               "ejemplo":  "laminas"
+                           },
+                           {
+                               "campo":  "prioridad",
+                               "tipo":  "número",
+                               "obligatorio":  "Sí",
+                               "descripcion":  "Se aplica primero la de menor número",
+                               "ejemplo":  "10"
+                           }
+                       ],
+    "clasificacion":  [
+                          {
+                              "campo":  "tipo",
+                              "tipo":  "texto",
+                              "obligatorio":  "Sí",
+                              "descripcion":  "codigo (compras con código SAP) o texto (materiales cotizados escritos a mano)",
+                              "ejemplo":  "codigo"
+                          },
+                          {
+                              "campo":  "clave",
+                              "tipo":  "texto",
+                              "obligatorio":  "Sí",
+                              "descripcion":  "Código SAP o texto normalizado del material",
+                              "ejemplo":  "30105239"
+                          },
+                          {
+                              "campo":  "familia_id",
+                              "tipo":  "texto",
+                              "obligatorio":  "Sí",
+                              "descripcion":  "Familia asignada",
+                              "ejemplo":  "tornilleria"
+                          },
+                          {
+                              "campo":  "origen",
+                              "tipo":  "texto",
+                              "obligatorio":  "Sí",
+                              "descripcion":  "manual o sugerida",
+                              "ejemplo":  "manual"
+                          }
+                      ],
+    "config":  [
+                   {
+                       "campo":  "clave",
+                       "tipo":  "texto",
+                       "obligatorio":  "Sí",
+                       "descripcion":  "Nombre del parámetro",
+                       "ejemplo":  "umbral_verde"
+                   },
+                   {
+                       "campo":  "valor",
+                       "tipo":  "texto",
+                       "obligatorio":  "Sí",
+                       "descripcion":  "Valor",
+                       "ejemplo":  "0.95"
+                   },
+                   {
+                       "campo":  "descripcion",
+                       "tipo":  "texto",
+                       "obligatorio":  "No",
+                       "descripcion":  "Qué controla",
+                       "ejemplo":  "CPI y SPI desde este valor son verdes"
+                   }
+               ],
+    "snapshots":  [
+                      {
+                          "campo":  "fecha",
+                          "tipo":  "fecha",
+                          "obligatorio":  "Sí",
+                          "descripcion":  "Fecha de la foto semanal",
+                          "ejemplo":  "2026-11-09"
+                      },
+                      {
+                          "campo":  "proyecto_id",
+                          "tipo":  "texto",
+                          "obligatorio":  "Sí",
+                          "descripcion":  "Proyecto",
+                          "ejemplo":  "492"
+                      },
+                      {
+                          "campo":  "scope_group_id",
+                          "tipo":  "texto",
+                          "obligatorio":  "No",
+                          "descripcion":  "Scope group. Vacío = total del proyecto",
+                          "ejemplo":  "492-SG1"
+                      },
+                      {
+                          "campo":  "avance",
+                          "tipo":  "número",
+                          "obligatorio":  "Sí",
+                          "descripcion":  "Avance real de 0 a 1",
+                          "ejemplo":  "0.86"
+                      },
+                      {
+                          "campo":  "avance_planeado",
+                          "tipo":  "número",
+                          "obligatorio":  "No",
+                          "descripcion":  "Avance planeado de 0 a 1",
+                          "ejemplo":  "1"
+                      },
+                      {
+                          "campo":  "ev",
+                          "tipo":  "número",
+                          "obligatorio":  "Sí",
+                          "descripcion":  "Valor ganado COP",
+                          "ejemplo":  "260179317"
+                      },
+                      {
+                          "campo":  "pv",
+                          "tipo":  "número",
+                          "obligatorio":  "No",
+                          "descripcion":  "Valor planeado COP",
+                          "ejemplo":  "302534089"
+                      },
+                      {
+                          "campo":  "ac",
+                          "tipo":  "número",
+                          "obligatorio":  "Sí",
+                          "descripcion":  "Costo real COP",
+                          "ejemplo":  "268225069"
+                      },
+                      {
+                          "campo":  "cpi",
+                          "tipo":  "número",
+                          "obligatorio":  "No",
+                          "descripcion":  "EV / AC",
+                          "ejemplo":  "0.97"
+                      },
+                      {
+                          "campo":  "spi",
+                          "tipo":  "número",
+                          "obligatorio":  "No",
+                          "descripcion":  "EV / PV",
+                          "ejemplo":  "0.86"
+                      },
+                      {
+                          "campo":  "eac",
+                          "tipo":  "número",
+                          "obligatorio":  "No",
+                          "descripcion":  "BAC / CPI",
+                          "ejemplo":  "311890814"
+                      }
+                  ],
+    "time_report":  [
+                        {
+                            "campo":  "proyecto_id",
+                            "tipo":  "texto",
+                            "obligatorio":  "Sí",
+                            "descripcion":  "Proyecto",
+                            "ejemplo":  "492"
+                        },
+                        {
+                            "campo":  "scope_group_id",
+                            "tipo":  "texto",
+                            "obligatorio":  "No",
+                            "descripcion":  "Scope group",
+                            "ejemplo":  "492-SG1"
+                        },
+                        {
+                            "campo":  "fecha",
+                            "tipo":  "fecha",
+                            "obligatorio":  "Sí",
+                            "descripcion":  "Fecha",
+                            "ejemplo":  "2026-10-15"
+                        },
+                        {
+                            "campo":  "area",
+                            "tipo":  "texto",
+                            "obligatorio":  "No",
+                            "descripcion":  "Fabricación, instalación, diseño...",
+                            "ejemplo":  "Fabricación"
+                        },
+                        {
+                            "campo":  "horas",
+                            "tipo":  "número",
+                            "obligatorio":  "Sí",
+                            "descripcion":  "Horas reportadas",
+                            "ejemplo":  "8"
+                        },
+                        {
+                            "campo":  "tarifa_cop",
+                            "tipo":  "número",
+                            "obligatorio":  "Sí",
+                            "descripcion":  "Costo por hora en COP",
+                            "ejemplo":  "35000"
+                        }
+                    ],
+    "stock":  [
+                  {
+                      "campo":  "proyecto_id",
+                      "tipo":  "texto",
+                      "obligatorio":  "Sí",
+                      "descripcion":  "Proyecto",
+                      "ejemplo":  "492"
+                  },
+                  {
+                      "campo":  "codigo",
+                      "tipo":  "texto",
+                      "obligatorio":  "Sí",
+                      "descripcion":  "Código SAP",
+                      "ejemplo":  "30096297"
+                  },
+                  {
+                      "campo":  "item",
+                      "tipo":  "texto",
+                      "obligatorio":  "Sí",
+                      "descripcion":  "Descripción",
+                      "ejemplo":  "PERFIL ESM-428 6063T5"
+                  },
+                  {
+                      "campo":  "cantidad",
+                      "tipo":  "número",
+                      "obligatorio":  "Sí",
+                      "descripcion":  "Cantidad en bodega",
+                      "ejemplo":  "67"
+                  },
+                  {
+                      "campo":  "valor_cop",
+                      "tipo":  "número",
+                      "obligatorio":  "Sí",
+                      "descripcion":  "Valor en COP",
+                      "ejemplo":  "33655239"
+                  },
+                  {
+                      "campo":  "bodega",
+                      "tipo":  "texto",
+                      "obligatorio":  "No",
+                      "descripcion":  "Bodega",
+                      "ejemplo":  "ESM2"
+                  }
+              ],
+    "balance_to_bill":  [
+                            {
+                                "campo":  "proyecto_id",
+                                "tipo":  "texto",
+                                "obligatorio":  "Sí",
+                                "descripcion":  "Proyecto",
+                                "ejemplo":  "492"
+                            },
+                            {
+                                "campo":  "mes",
+                                "tipo":  "fecha",
+                                "obligatorio":  "Sí",
+                                "descripcion":  "Mes proyectado (primer día del mes)",
+                                "ejemplo":  "2026-12-01"
+                            },
+                            {
+                                "campo":  "monto",
+                                "tipo":  "número",
+                                "obligatorio":  "Sí",
+                                "descripcion":  "Monto que se espera facturar",
+                                "ejemplo":  "120000"
+                            },
+                            {
+                                "campo":  "moneda",
+                                "tipo":  "texto",
+                                "obligatorio":  "Sí",
+                                "descripcion":  "USD o COP",
+                                "ejemplo":  "USD"
+                            }
+                        ],
+    "avance_fisico":  [
+                          {
+                              "campo":  "proyecto_id",
+                              "tipo":  "texto",
+                              "obligatorio":  "Sí",
+                              "descripcion":  "Proyecto",
+                              "ejemplo":  "492"
+                          },
+                          {
+                              "campo":  "scope_group_id",
+                              "tipo":  "texto",
+                              "obligatorio":  "Sí",
+                              "descripcion":  "Scope group",
+                              "ejemplo":  "492-SG1"
+                          },
+                          {
+                              "campo":  "fecha",
+                              "tipo":  "fecha",
+                              "obligatorio":  "Sí",
+                              "descripcion":  "Fecha del reporte",
+                              "ejemplo":  "2026-11-07"
+                          },
+                          {
+                              "campo":  "liberado",
+                              "tipo":  "número",
+                              "obligatorio":  "No",
+                              "descripcion":  "Porcentaje liberado a producción, de 0 a 1",
+                              "ejemplo":  "1"
+                          },
+                          {
+                              "campo":  "fabricado",
+                              "tipo":  "número",
+                              "obligatorio":  "No",
+                              "descripcion":  "Porcentaje fabricado",
+                              "ejemplo":  "0.8"
+                          },
+                          {
+                              "campo":  "despachado",
+                              "tipo":  "número",
+                              "obligatorio":  "No",
+                              "descripcion":  "Porcentaje despachado",
+                              "ejemplo":  "0.6"
+                          },
+                          {
+                              "campo":  "instalado",
+                              "tipo":  "número",
+                              "obligatorio":  "No",
+                              "descripcion":  "Porcentaje instalado",
+                              "ejemplo":  "0.3"
+                          }
+                      ]
+}

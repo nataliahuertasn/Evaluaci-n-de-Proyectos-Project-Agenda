@@ -1,0 +1,42 @@
+[
+    {
+        "id":  "perfileria",
+        "nombre":  "Perfilería / extrusiones de aluminio",
+        "seccion_referencia":  "materials"
+    },
+    {
+        "id":  "laminas",
+        "nombre":  "Láminas y paneles",
+        "seccion_referencia":  "materials"
+    },
+    {
+        "id":  "tornilleria",
+        "nombre":  "Tornillería y anclajes",
+        "seccion_referencia":  "materials"
+    },
+    {
+        "id":  "pintura",
+        "nombre":  "Pintura y acabados",
+        "seccion_referencia":  "fabrication"
+    },
+    {
+        "id":  "consumibles",
+        "nombre":  "Consumibles",
+        "seccion_referencia":  "fabrication"
+    },
+    {
+        "id":  "logistica",
+        "nombre":  "Logística y comercio exterior",
+        "seccion_referencia":  "transportation"
+    },
+    {
+        "id":  "servicios",
+        "nombre":  "Servicios / maquila",
+        "seccion_referencia":  "fabrication"
+    },
+    {
+        "id":  "otros",
+        "nombre":  "Otros",
+        "seccion_referencia":  "materials"
+    }
+]

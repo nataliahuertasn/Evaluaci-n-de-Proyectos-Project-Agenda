@@ -1,0 +1,632 @@
+[
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG1",
+        "hito_id":  "kickoff",
+        "porcentaje":  1,
+        "fecha_planeada":  "2025-07-01",
+        "fecha_real":  "2025-08-04",
+        "actualizado_en":  "2026-11-07",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG1",
+        "hito_id":  "sdcp",
+        "porcentaje":  1,
+        "fecha_planeada":  "2025-09-01",
+        "fecha_real":  "2025-10-03",
+        "actualizado_en":  "2026-11-07",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG1",
+        "hito_id":  "procurement",
+        "porcentaje":  1,
+        "fecha_planeada":  "2025-10-15",
+        "fecha_real":  "2025-10-29",
+        "actualizado_en":  "2026-11-07",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG1",
+        "hito_id":  "fab_drawings",
+        "porcentaje":  1,
+        "fecha_planeada":  "2025-12-15",
+        "fecha_real":  "2025-12-25",
+        "actualizado_en":  "2026-11-07",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG1",
+        "hito_id":  "production",
+        "porcentaje":  1,
+        "fecha_planeada":  "2026-04-15",
+        "fecha_real":  "2026-04-19",
+        "actualizado_en":  "2026-11-07",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG1",
+        "hito_id":  "inst_drawings",
+        "porcentaje":  0.8,
+        "fecha_planeada":  "2026-07-15",
+        "fecha_real":  null,
+        "actualizado_en":  "2026-11-07",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG1",
+        "hito_id":  "shipping",
+        "porcentaje":  0.5,
+        "fecha_planeada":  "2026-09-30",
+        "fecha_real":  null,
+        "actualizado_en":  "2026-11-07",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG2",
+        "hito_id":  "kickoff",
+        "porcentaje":  1,
+        "fecha_planeada":  "2025-07-01",
+        "fecha_real":  "2025-07-28",
+        "actualizado_en":  "2026-10-20",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG2",
+        "hito_id":  "sdcp",
+        "porcentaje":  1,
+        "fecha_planeada":  "2025-08-01",
+        "fecha_real":  "2025-07-24",
+        "actualizado_en":  "2026-10-20",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG2",
+        "hito_id":  "procurement",
+        "porcentaje":  1,
+        "fecha_planeada":  "2025-10-01",
+        "fecha_real":  "2025-09-27",
+        "actualizado_en":  "2026-10-20",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG2",
+        "hito_id":  "fab_drawings",
+        "porcentaje":  1,
+        "fecha_planeada":  "2026-01-15",
+        "fecha_real":  "2026-01-20",
+        "actualizado_en":  "2026-10-20",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG2",
+        "hito_id":  "production",
+        "porcentaje":  0.5,
+        "fecha_planeada":  "2026-09-30",
+        "fecha_real":  null,
+        "actualizado_en":  "2026-10-20",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG2",
+        "hito_id":  "inst_drawings",
+        "porcentaje":  0,
+        "fecha_planeada":  "2026-12-15",
+        "fecha_real":  null,
+        "actualizado_en":  "2026-10-20",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG2",
+        "hito_id":  "shipping",
+        "porcentaje":  0,
+        "fecha_planeada":  "2027-02-01",
+        "fecha_real":  null,
+        "actualizado_en":  "2026-10-20",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG3",
+        "hito_id":  "kickoff",
+        "porcentaje":  1,
+        "fecha_planeada":  "2025-07-01",
+        "fecha_real":  "2025-07-11",
+        "actualizado_en":  "2026-11-09",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG3",
+        "hito_id":  "sdcp",
+        "porcentaje":  1,
+        "fecha_planeada":  "2025-10-01",
+        "fecha_real":  "2025-09-25",
+        "actualizado_en":  "2026-11-09",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG3",
+        "hito_id":  "procurement",
+        "porcentaje":  1,
+        "fecha_planeada":  "2025-12-15",
+        "fecha_real":  "2025-12-31",
+        "actualizado_en":  "2026-11-09",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG3",
+        "hito_id":  "fab_drawings",
+        "porcentaje":  0.9,
+        "fecha_planeada":  "2026-06-01",
+        "fecha_real":  null,
+        "actualizado_en":  "2026-11-09",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG3",
+        "hito_id":  "production",
+        "porcentaje":  0.4,
+        "fecha_planeada":  "2026-12-15",
+        "fecha_real":  null,
+        "actualizado_en":  "2026-11-09",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG3",
+        "hito_id":  "inst_drawings",
+        "porcentaje":  0,
+        "fecha_planeada":  "2027-02-15",
+        "fecha_real":  null,
+        "actualizado_en":  "2026-11-09",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG3",
+        "hito_id":  "shipping",
+        "porcentaje":  0,
+        "fecha_planeada":  "2027-04-15",
+        "fecha_real":  null,
+        "actualizado_en":  "2026-11-09",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG4",
+        "hito_id":  "kickoff",
+        "porcentaje":  1,
+        "fecha_planeada":  "2025-08-01",
+        "fecha_real":  "2025-08-22",
+        "actualizado_en":  "2026-11-06",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG4",
+        "hito_id":  "sdcp",
+        "porcentaje":  1,
+        "fecha_planeada":  "2025-10-15",
+        "fecha_real":  "2025-11-01",
+        "actualizado_en":  "2026-11-06",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG4",
+        "hito_id":  "procurement",
+        "porcentaje":  1,
+        "fecha_planeada":  "2025-12-01",
+        "fecha_real":  "2025-12-05",
+        "actualizado_en":  "2026-11-06",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG4",
+        "hito_id":  "fab_drawings",
+        "porcentaje":  1,
+        "fecha_planeada":  "2026-03-01",
+        "fecha_real":  "2026-03-01",
+        "actualizado_en":  "2026-11-06",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG4",
+        "hito_id":  "production",
+        "porcentaje":  0.6,
+        "fecha_planeada":  "2026-09-30",
+        "fecha_real":  null,
+        "actualizado_en":  "2026-11-06",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG4",
+        "hito_id":  "inst_drawings",
+        "porcentaje":  0.2,
+        "fecha_planeada":  "2026-12-15",
+        "fecha_real":  null,
+        "actualizado_en":  "2026-11-06",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG4",
+        "hito_id":  "shipping",
+        "porcentaje":  0,
+        "fecha_planeada":  "2027-02-15",
+        "fecha_real":  null,
+        "actualizado_en":  "2026-11-06",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG5",
+        "hito_id":  "kickoff",
+        "porcentaje":  1,
+        "fecha_planeada":  "2025-07-01",
+        "fecha_real":  "2025-07-09",
+        "actualizado_en":  "2026-11-05",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG5",
+        "hito_id":  "sdcp",
+        "porcentaje":  1,
+        "fecha_planeada":  "2025-09-01",
+        "fecha_real":  "2025-09-19",
+        "actualizado_en":  "2026-11-05",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG5",
+        "hito_id":  "procurement",
+        "porcentaje":  1,
+        "fecha_planeada":  "2025-10-15",
+        "fecha_real":  "2025-11-17",
+        "actualizado_en":  "2026-11-05",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG5",
+        "hito_id":  "fab_drawings",
+        "porcentaje":  1,
+        "fecha_planeada":  "2025-12-15",
+        "fecha_real":  "2025-12-19",
+        "actualizado_en":  "2026-11-05",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG5",
+        "hito_id":  "production",
+        "porcentaje":  1,
+        "fecha_planeada":  "2026-05-01",
+        "fecha_real":  "2026-04-24",
+        "actualizado_en":  "2026-11-05",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG5",
+        "hito_id":  "inst_drawings",
+        "porcentaje":  1,
+        "fecha_planeada":  "2026-07-01",
+        "fecha_real":  "2026-07-24",
+        "actualizado_en":  "2026-11-05",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG5",
+        "hito_id":  "shipping",
+        "porcentaje":  0.7,
+        "fecha_planeada":  "2026-08-15",
+        "fecha_real":  null,
+        "actualizado_en":  "2026-11-05",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG6",
+        "hito_id":  "kickoff",
+        "porcentaje":  1,
+        "fecha_planeada":  "2025-08-01",
+        "fecha_real":  "2025-07-29",
+        "actualizado_en":  "2026-10-20",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG6",
+        "hito_id":  "sdcp",
+        "porcentaje":  1,
+        "fecha_planeada":  "2025-11-01",
+        "fecha_real":  "2025-11-01",
+        "actualizado_en":  "2026-10-20",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG6",
+        "hito_id":  "procurement",
+        "porcentaje":  0.8,
+        "fecha_planeada":  "2026-02-01",
+        "fecha_real":  null,
+        "actualizado_en":  "2026-10-20",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG6",
+        "hito_id":  "fab_drawings",
+        "porcentaje":  0.6,
+        "fecha_planeada":  "2026-06-01",
+        "fecha_real":  null,
+        "actualizado_en":  "2026-10-20",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG6",
+        "hito_id":  "production",
+        "porcentaje":  0.1,
+        "fecha_planeada":  "2026-11-30",
+        "fecha_real":  null,
+        "actualizado_en":  "2026-10-20",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG6",
+        "hito_id":  "inst_drawings",
+        "porcentaje":  0,
+        "fecha_planeada":  "2027-01-15",
+        "fecha_real":  null,
+        "actualizado_en":  "2026-10-20",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "492",
+        "scope_group_id":  "492-SG6",
+        "hito_id":  "shipping",
+        "porcentaje":  0,
+        "fecha_planeada":  "2027-03-15",
+        "fecha_real":  null,
+        "actualizado_en":  "2026-10-20",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "7810",
+        "scope_group_id":  "7810-SGA",
+        "hito_id":  "kickoff",
+        "porcentaje":  1,
+        "fecha_planeada":  "2026-02-01",
+        "fecha_real":  "2026-02-15",
+        "actualizado_en":  "2026-11-06",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "7810",
+        "scope_group_id":  "7810-SGA",
+        "hito_id":  "sdcp",
+        "porcentaje":  1,
+        "fecha_planeada":  "2026-03-15",
+        "fecha_real":  "2026-04-19",
+        "actualizado_en":  "2026-11-06",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "7810",
+        "scope_group_id":  "7810-SGA",
+        "hito_id":  "procurement",
+        "porcentaje":  1,
+        "fecha_planeada":  "2026-04-15",
+        "fecha_real":  "2026-04-18",
+        "actualizado_en":  "2026-11-06",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "7810",
+        "scope_group_id":  "7810-SGA",
+        "hito_id":  "fab_drawings",
+        "porcentaje":  1,
+        "fecha_planeada":  "2026-08-01",
+        "fecha_real":  "2026-08-23",
+        "actualizado_en":  "2026-11-06",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "7810",
+        "scope_group_id":  "7810-SGA",
+        "hito_id":  "production",
+        "porcentaje":  0.4,
+        "fecha_planeada":  "2027-03-15",
+        "fecha_real":  null,
+        "actualizado_en":  "2026-11-06",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "7810",
+        "scope_group_id":  "7810-SGA",
+        "hito_id":  "inst_drawings",
+        "porcentaje":  0,
+        "fecha_planeada":  "2027-03-25",
+        "fecha_real":  null,
+        "actualizado_en":  "2026-11-06",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "7810",
+        "scope_group_id":  "7810-SGA",
+        "hito_id":  "shipping",
+        "porcentaje":  0,
+        "fecha_planeada":  "2027-03-31",
+        "fecha_real":  null,
+        "actualizado_en":  "2026-11-06",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "7810",
+        "scope_group_id":  "7810-SGB",
+        "hito_id":  "kickoff",
+        "porcentaje":  1,
+        "fecha_planeada":  "2026-02-01",
+        "fecha_real":  "2026-01-22",
+        "actualizado_en":  "2026-11-04",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "7810",
+        "scope_group_id":  "7810-SGB",
+        "hito_id":  "sdcp",
+        "porcentaje":  1,
+        "fecha_planeada":  "2026-03-31",
+        "fecha_real":  "2026-04-10",
+        "actualizado_en":  "2026-11-04",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "7810",
+        "scope_group_id":  "7810-SGB",
+        "hito_id":  "procurement",
+        "porcentaje":  0.6,
+        "fecha_planeada":  "2026-05-15",
+        "fecha_real":  null,
+        "actualizado_en":  "2026-11-04",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "7810",
+        "scope_group_id":  "7810-SGB",
+        "hito_id":  "fab_drawings",
+        "porcentaje":  0.4,
+        "fecha_planeada":  "2026-07-31",
+        "fecha_real":  null,
+        "actualizado_en":  "2026-11-04",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "7810",
+        "scope_group_id":  "7810-SGB",
+        "hito_id":  "production",
+        "porcentaje":  0,
+        "fecha_planeada":  "2027-01-31",
+        "fecha_real":  null,
+        "actualizado_en":  "2026-11-04",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "7810",
+        "scope_group_id":  "7810-SGB",
+        "hito_id":  "inst_drawings",
+        "porcentaje":  0,
+        "fecha_planeada":  "2027-02-28",
+        "fecha_real":  null,
+        "actualizado_en":  "2026-11-04",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "7810",
+        "scope_group_id":  "7810-SGB",
+        "hito_id":  "shipping",
+        "porcentaje":  0,
+        "fecha_planeada":  "2027-03-15",
+        "fecha_real":  null,
+        "actualizado_en":  "2026-11-04",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "7810",
+        "scope_group_id":  "7810-SGC",
+        "hito_id":  "kickoff",
+        "porcentaje":  1,
+        "fecha_planeada":  "2026-03-01",
+        "fecha_real":  "2026-03-22",
+        "actualizado_en":  "2026-11-08",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "7810",
+        "scope_group_id":  "7810-SGC",
+        "hito_id":  "sdcp",
+        "porcentaje":  1,
+        "fecha_planeada":  "2026-06-30",
+        "fecha_real":  "2026-07-17",
+        "actualizado_en":  "2026-11-08",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "7810",
+        "scope_group_id":  "7810-SGC",
+        "hito_id":  "procurement",
+        "porcentaje":  0.6,
+        "fecha_planeada":  "2026-09-30",
+        "fecha_real":  null,
+        "actualizado_en":  "2026-11-08",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "7810",
+        "scope_group_id":  "7810-SGC",
+        "hito_id":  "fab_drawings",
+        "porcentaje":  0.2,
+        "fecha_planeada":  "2027-02-28",
+        "fecha_real":  null,
+        "actualizado_en":  "2026-11-08",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "7810",
+        "scope_group_id":  "7810-SGC",
+        "hito_id":  "production",
+        "porcentaje":  0,
+        "fecha_planeada":  "2027-03-15",
+        "fecha_real":  null,
+        "actualizado_en":  "2026-11-08",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "7810",
+        "scope_group_id":  "7810-SGC",
+        "hito_id":  "inst_drawings",
+        "porcentaje":  0,
+        "fecha_planeada":  "2027-03-25",
+        "fecha_real":  null,
+        "actualizado_en":  "2026-11-08",
+        "ficticio":  true
+    },
+    {
+        "proyecto_id":  "7810",
+        "scope_group_id":  "7810-SGC",
+        "hito_id":  "shipping",
+        "porcentaje":  0,
+        "fecha_planeada":  "2027-03-31",
+        "fecha_real":  null,
+        "actualizado_en":  "2026-11-08",
+        "ficticio":  true
+    }
+]

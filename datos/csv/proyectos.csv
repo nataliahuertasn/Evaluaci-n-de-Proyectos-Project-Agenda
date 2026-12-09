@@ -1,0 +1,5 @@
+﻿id;codigo_sap;nombre;cliente;pm;oferta;tipo;moneda_venta;trm_cotizacion;fecha_inicio;fecha_fin_plan;estado
+492;55001132;Pendry Group 1;Componenti;Alejandra Sepúlveda;19899350;internacional;USD;3700;2025-07-01;2027-05-31;En ejecución
+W67;(pendiente);Residence Washington 67;Cliente residencial (ficticio);Project Manager (ficticio);;internacional;USD;3700;2026-06-09;2027-05-06;En ejecución
+7810;55001990;Edificio Altavista 93 (ficticio);Constructora Andina S.A.S. (ficticio);Laura Méndez (ficticio);19900777;nacional;COP;;2026-02-01;2027-03-31;En ejecución
+7288;55002211;Copley Place;Sunrise Erectors;Valeria Bolivar;;internacional;USD;3000;;;En ejecución
