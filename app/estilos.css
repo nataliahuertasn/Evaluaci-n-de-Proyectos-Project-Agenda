@@ -490,3 +490,12 @@ table.ct .asg { justify-content: flex-end; }
 /* selección de varias líneas para poner el mismo % */
 table.ct .ct-chk { width: 15px; height: 15px; margin: 0 6px 0 0; flex: none; cursor: pointer; accent-color: #1976d2; }
 .ct-lote { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 6px 0; padding: 6px 10px; background: #e3f2fd; border-radius: 6px; font-size: 13px; }
+/* columna Scope / Activity con ancho ajustable */
+.t-cab .c-nom { position: relative; overflow: visible; }
+.t-cab .nom-res { position: absolute; right: -4px; top: 0; bottom: 0; width: 9px; cursor: col-resize; z-index: 4; }
+.t-cab .nom-res::after { content: ""; position: absolute; left: 3px; top: 12px; bottom: 12px; border-left: 2px solid #c5cfdb; border-radius: 2px; }
+.t-cab .nom-res:hover::after { border-color: #1976D2; }
+/* subgrupos (filas resumen dentro de un scope), como en Microsoft Project */
+.t-fila .c-nom.hijo::before { left: var(--sang, 14px); }
+.t-fila.grupo { background: #fafbfd; }
+.g-bar.grupo { opacity: .8; }

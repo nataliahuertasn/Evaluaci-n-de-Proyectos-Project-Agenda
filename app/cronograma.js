@@ -151,9 +151,11 @@
   /* Recalcula los presupuestos guardados: el scope suma sus asignaciones de la cotización y cada actividad del scope
      recibe su parte (porcentaje del scope o valor). Las actividades sueltas suman sus propias asignaciones. */
   function recalcular(e, cat) {
-    const { padre } = fases(e), byId = new Map(e.tareas.map(t => [t.id, t]));
+    const { padre, grupos } = fases(e), byId = new Map(e.tareas.map(t => [t.id, t]));
     for (const t of e.tareas) if (t.fase || !padre.get(t.id)) t.presupuesto = Math.round(sum(t.asignaciones || [], a => valorAsignacion(cat, a)));
-    for (const t of e.tareas) if (!t.fase && padre.get(t.id)) t.presupuesto = valorReparto(t, byId.get(padre.get(t.id)), cat);
+    for (const t of e.tareas) if (!t.fase && !t.grupo && padre.get(t.id)) t.presupuesto = valorReparto(t, byId.get(padre.get(t.id)), cat);
+    /* la fila resumen suma el presupuesto de sus actividades */
+    for (const [g, ids] of grupos) byId.get(g).presupuesto = Math.round(sum(ids, id => Number(byId.get(id).presupuesto) || 0));
     return e;
   }
   /* Desglose de un scope del cronograma: valor que recibe de cada concepto de la cotización */
@@ -196,32 +198,48 @@
     return { proyecto_id: String(pid), creado: aTexto(Date.now()), modo: 'borrador', trabajo: estructura || { modelo: 2, tareas: [] }, lineas_base: [], reportes: [], solicitudes: [] };
   }
   const esModelo2 = cr => { const e = cr && (cr.trabajo || (cr.lineas_base && cr.lineas_base.length && cr.lineas_base[cr.lineas_base.length - 1].estructura)); return !!(e && Array.isArray(e.tareas)); };
-  /* Fase a la que pertenece cada tarea (la fase más cercana hacia arriba, si la tarea está sangrada) */
+  /* Jerarquía como en Microsoft Project. nivel 0 = fuera de un scope; 1, 2, 3… = sangría dentro del scope de arriba.
+     Una fila es resumen (grupo) cuando la fila siguiente tiene más sangría: toma las fechas y el presupuesto de sus actividades.
+     padre: scope de cada fila · hijos: actividades (sin resúmenes) de cada scope ·
+     grupos: actividades que cuelgan de cada resumen · arriba: resumen o scope inmediatamente encima */
   function fases(e) {
-    const padre = new Map(), hijos = new Map(); let f = null;
-    for (const t of e.tareas) {
-      if (t.fase) { f = t; hijos.set(t.id, []); padre.set(t.id, null); }
-      else if (t.nivel === 1 && f) { padre.set(t.id, f.id); hijos.get(f.id).push(t.id); }
-      else { padre.set(t.id, null); if (t.nivel !== 0) t.nivel = 0; }
+    const padre = new Map(), hijos = new Map(), grupos = new Map(), arriba = new Map(), ts = e.tareas, pila = []; let f = null;
+    for (let i = 0; i < ts.length; i++) {
+      const t = ts[i];
+      if (t.fase) { f = t; hijos.set(t.id, []); padre.set(t.id, null); arriba.set(t.id, null); pila.length = 0; if (t.grupo) delete t.grupo; continue; }
+      const nv = Math.round(Number(t.nivel) || 0);
+      if (!f || nv <= 0) { padre.set(t.id, null); arriba.set(t.id, null); if (t.nivel !== 0) t.nivel = 0; if (t.grupo) delete t.grupo; pila.length = 0; continue; }
+      const prev = ts[i - 1], tope = prev && !prev.fase ? (Number(prev.nivel) || 0) + 1 : 1;
+      t.nivel = Math.max(1, Math.min(nv, tope));
+      while (pila.length && pila[pila.length - 1].nivel >= t.nivel) pila.pop();
+      padre.set(t.id, f.id); arriba.set(t.id, pila.length ? pila[pila.length - 1].id : f.id);
+      const sig = ts[i + 1];
+      if (sig && !sig.fase && (Number(sig.nivel) || 0) > t.nivel) { t.grupo = true; grupos.set(t.id, []); pila.push({ id: t.id, nivel: t.nivel }); }
+      else { if (t.grupo) delete t.grupo; hijos.get(f.id).push(t.id); for (const g of pila) grupos.get(g.id).push(t.id); }
     }
-    return { padre, hijos };
+    return { padre, hijos, grupos, arriba };
   }
   /* Calcula inicio y fin de todas las tareas, como Microsoft Project: duración + predecesoras (fin a comienzo con demora).
      Una tarea sin predecesoras usa su fecha de inicio. Las fases van del primer inicio al último fin de sus actividades. */
   function programar(e) {
-    const byId = new Map(e.tareas.map(t => [t.id, t])), { hijos } = fases(e), res = new Map(), ciclos = new Set();
+    const byId = new Map(e.tareas.map(t => [t.id, t])), { hijos, grupos, arriba } = fases(e), res = new Map(), ciclos = new Set();
+    /* como en Microsoft Project, una actividad no puede depender del grupo que la contiene */
+    const ancestro = (id, a) => { for (let x = arriba.get(id); x; x = arriba.get(x)) if (x === a) return true; return false; };
     const S = (f, n) => sumarSegun(e, f, n), A = f => (esLab(e) ? aLaborable(f) : f);
     function calc(id, pila) {
       if (res.has(id)) return res.get(id);
       if (pila.has(id)) { for (const x of pila) ciclos.add(x); return { inicio: null, fin: null }; }
       pila.add(id);
       const t = byId.get(id); let r = { inicio: null, fin: null };
-      if (t.fase) {
-        const hs = (hijos.get(id) || []).map(h => calc(h, pila)).filter(x => x.inicio && x.fin);
+      if (t.fase || t.grupo) {   /* scope o resumen: del primer inicio al último fin de sus actividades */
+        const hs = ((t.fase ? hijos : grupos).get(id) || []).map(h => calc(h, pila)).filter(x => x.inicio && x.fin);
         if (hs.length) r = { inicio: hs.map(x => x.inicio).sort()[0], fin: hs.map(x => x.fin).sort().slice(-1)[0] };
       } else {
         let ini = null, falta = false;
-        const preds = (t.predecesoras || []).filter(p => byId.has(p.id) && p.id !== id);
+        const vale = p => byId.has(p.id) && p.id !== id && !ancestro(id, p.id);
+        /* las dependencias de un grupo también mueven a sus actividades (como en Microsoft Project) */
+        const preds = (t.predecesoras || []).filter(vale); let iniGrupo = null;
+        for (let x = arriba.get(id); x; x = arriba.get(x)) { const g = byId.get(x); if (!g || !g.grupo) continue; preds.push(...(g.predecesoras || []).filter(vale)); if (!iniGrupo && g.inicio) iniGrupo = g.inicio; }
         const d = t.duracion === '' || t.duracion == null ? null : Math.max(0, Math.round(Number(t.duracion)));
         /* con varias predecesoras manda la que exige el inicio más tarde */
         if (preds.length) for (const p of preds) {
@@ -235,7 +253,7 @@
           if (!c) { falta = true; break; }
           if (!ini || c > ini) ini = c;
         }
-        else ini = t.inicio || null;
+        else ini = t.inicio || iniGrupo || null;
         if (ini && !falta) { ini = A(ini); r = { inicio: ini, fin: d == null ? null : d === 0 ? ini : S(ini, d - 1) }; }   /* sin duración: queda el inicio, falta el fin */
       }
       pila.delete(id); res.set(id, r); return r;
@@ -244,7 +262,7 @@
     for (const id of ciclos) res.set(id, { inicio: null, fin: null, ciclo: true });
     return res;
   }
-  const actividadesRaw = e => (e && e.tareas ? e.tareas.filter(t => !t.fase) : []);
+  const actividadesRaw = e => (e && e.tareas ? (fases(e), e.tareas.filter(t => !t.fase && !t.grupo)) : []);
   /* Actividades con sus fechas calculadas y la fase a la que pertenecen */
   function paquetes(e) {
     if (!e || !e.tareas) return [];

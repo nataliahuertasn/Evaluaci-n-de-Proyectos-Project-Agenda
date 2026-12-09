@@ -49,7 +49,7 @@
     aviso: { ver: false, texto: '', color: '' }, errorDlg: { abierto: false, texto: '' },
     /* cronograma */
     crono: {}, escala: 'semanas', ganttAbiertos: {}, versionComp: null, fechaEval: null, rol: 'pm', segAbierto: null, segScopes: {}, dlgRepScope: { abierto: false, scope: null, filas: [] }, veAbiertos: {},
-    selTarea: null, panelCot: false, anchoCot: 340, cotAbiertos: {}, pctFila: {}, pctRapido: 100, valorTxt: '', anchoTabla: 640,
+    selTarea: null, panelCot: false, anchoCot: 340, cotAbiertos: {}, pctFila: {}, pctRapido: 100, valorTxt: '', anchoTabla: 640, anchoNom: 250,
     dlgLB: { abierto: false, quien: '' },
     dlgRep: { abierto: false, t: null, avance: 0, actDur: '', inicio: null, fin: null, obs: '', evid: [] }, segSel: {},
     conf: { abierto: false, titulo: '', texto: '', si: null },
@@ -530,7 +530,7 @@
       const resumen = computed(() => (per.value ? estadoMOD(pid.value, per.value) : null));
       const cerrado = computed(() => !!rp.value.cerrado);
       /* paquetes = actividades dentro de un scope */
-      const acts = computed(() => { const e = est.value; if (!e) return []; const pad = Cr.fases(e).padre; return e.tareas.filter(t => !t.fase && pad.get(t.id)).map(t => ({ id: t.id, nombre: t.nombre || 'Actividad sin nombre', scope: pad.get(t.id), t })); });
+      const acts = computed(() => { const e = est.value; if (!e) return []; const pad = Cr.fases(e).padre; return e.tareas.filter(t => !t.fase && !t.grupo && pad.get(t.id)).map(t => ({ id: t.id, nombre: t.nombre || 'Actividad sin nombre', scope: pad.get(t.id), t })); });
       const nombreFila = f => (f.actividad ? ((acts.value.find(a => a.id === f.actividad) || {}).nombre || 'Ya no está en el cronograma') : 'Todo el scope');
       const libres = k => acts.value.filter(a => !(rp.value[k] || []).some(f => f.actividad === a.id)).map(a => ({ title: a.nombre + '  ·  ' + scopeDe(a.scope).nombre, value: a.id }));
       const foco = computed(() => (S.modFoco ? acts.value.find(a => a.id === S.modFoco) || null : null));
@@ -697,7 +697,7 @@
       };
       const actOps = computed(() => {
         const e = est.value, sel = selScopes.value; if (!e) return [];
-        return e.tareas.filter(t => !t.fase && sel.includes(padres.value.get(t.id))).map(t => ({ title: (t.nombre || 'Actividad sin nombre') + '  ·  ' + nombreScope(padres.value.get(t.id)), value: t.id }));
+        return e.tareas.filter(t => !t.fase && !t.grupo && sel.includes(padres.value.get(t.id))).map(t => ({ title: (t.nombre || 'Actividad sin nombre') + '  ·  ' + nombreScope(padres.value.get(t.id)), value: t.id }));
       });
       const selActs = computed(() => filas.value.filter(f => f.actividad).map(f => f.actividad));
       const setActs = v => {
@@ -1581,12 +1581,12 @@
     const corta = (s, w) => { s = String(s ?? ''); if (doc.getTextWidth(s) <= w) return s; while (s.length > 1 && doc.getTextWidth(s + '…') > w) s = s.slice(0, -1); return s + '…'; };
     /* filas */
     const filas = e.tareas.map((t, i) => {
-      const p = prog.get(t.id) || {}, hs = t.fase ? (fz.hijos.get(t.id) || []).map(id => e.tareas.find(x => x.id === id)).filter(Boolean) : [];
+      const p = prog.get(t.id) || {}, hs = t.fase || t.grupo ? ((t.fase ? fz.hijos : fz.grupos).get(t.id) || []).map(id => e.tareas.find(x => x.id === id)).filter(Boolean) : [];
       let av = 0;
-      if (t.fase) { const dd = hs.filter(h => Number(h.duracion) > 0), sd = dd.reduce((a, h) => a + Number(h.duracion), 0); av = sd ? dd.reduce((a, h) => a + Number(h.duracion) * avance(h.id), 0) / sd : 0; }
+      if (t.fase || t.grupo) { const dd = hs.filter(h => Number(h.duracion) > 0), sd = dd.reduce((a, h) => a + Number(h.duracion), 0); av = sd ? dd.reduce((a, h) => a + Number(h.duracion) * avance(h.id), 0) / sd : 0; }
       else av = avance(t.id);
-      const dur = t.fase ? Cr.duracionSegun(e, p.inicio, p.fin) : (t.duracion === '' || t.duracion == null ? null : Number(t.duracion));
-      return { t, n: i + 1, ini: p.inicio, fin: p.fin, dur, av, hijo: !t.fase && fz.padre.get(t.id), hito: !t.fase && Number(t.duracion) === 0,
+      const dur = t.fase || t.grupo ? Cr.duracionSegun(e, p.inicio, p.fin) : (t.duracion === '' || t.duracion == null ? null : Number(t.duracion));
+      return { t, n: i + 1, ini: p.inicio, fin: p.fin, dur, av, hijo: !t.fase && fz.padre.get(t.id), hito: !t.fase && !t.grupo && Number(t.duracion) === 0,
         pred: Cr.textoPredecesoras(e, t.predecesoras), pres: Number(t.presupuesto) || 0, ac: costo(t.fase ? 'S:' + t.id : t.id) };
     });
     if (conValores) {
@@ -1634,10 +1634,10 @@
         if (f.total) { relleno('#e3eefb'); doc.rect(M, y, W - 2 * M, FH, 'F'); trazo('#1565c0'); doc.setLineWidth(0.4); doc.line(M, y, W - M, y); }
         else if (f.t.fase) { relleno('#f4f7fb'); doc.rect(M, y, gx - M - 2, FH, 'F'); }
         trazo('#eceff2'); doc.setLineWidth(0.15); doc.line(M, y + FH, W - M, y + FH);
-        doc.setFontSize(8); doc.setFont('helvetica', f.t.fase ? 'bold' : 'normal'); tinta('#1d2731');
+        doc.setFontSize(8); doc.setFont('helvetica', f.t.fase || f.t.grupo ? 'bold' : 'normal'); tinta('#1d2731');
         const val = { n: String(f.n), nom: f.t.nombre || (f.t.fase ? 'Scope sin nombre' : 'Actividad sin nombre'), dur: f.dur == null ? '—' : f.dur + ' d', ini: f.ini ? fecha(f.ini) : '—', fin: f.fin ? fecha(f.fin) : '—', pred: f.pred || '', pres: f.pres ? dinero(f.pres) : '—', ac: f.ac ? dinero(f.ac) : '—' };
         for (const c of cols) {
-          const sang = c.k === 'nom' && f.hijo ? 5 : 0;
+          const sang = c.k === 'nom' && f.hijo ? 5 * (Number(f.t.nivel) || 1) : 0;
           if (c.k === 'n') tinta('#90a4ae'); else tinta('#1d2731');
           doc.text(corta(val[c.k], c.w - 3 - sang), c.r ? c.x + c.w - 1.5 : c.x + 1.5 + sang, yc + 1.2, { align: c.r ? 'right' : 'left' });
         }
@@ -1702,17 +1702,19 @@
       const filas = computed(() => {
         const e = est.value; if (!e) return [];
         const byId = new Map(e.tareas.map(t => [t.id, t])), out = [];
+        const arriba = fz.value.arriba || new Map(), cerrado = id => { for (let a = arriba.get(id); a; a = arriba.get(a)) if (S.ganttAbiertos[a] === false) return true; return false; };
         e.tareas.forEach((t, i) => {
           const padre = fz.value.padre.get(t.id);
-          if (padre && S.ganttAbiertos[padre] === false) return;
+          if (cerrado(t.id)) return;
           const p = prog.value.get(t.id) || {};
           let presupuesto = Number(t.presupuesto) || 0, avance = avanceDe(t.id), nHijos = 0;
           let porRepartir = null;
+          if (t.grupo) { const hs = (fz.value.grupos.get(t.id) || []).map(h => byId.get(h)), dd = hs.filter(h => Number(h.duracion) > 0), sd = dd.reduce((a, h) => a + Number(h.duracion), 0); nHijos = hs.length; avance = sd ? dd.reduce((a, h) => a + Number(h.duracion) * avanceDe(h.id), 0) / sd : 0; }
           if (t.fase) { const hs = (fz.value.hijos.get(t.id) || []).map(h => byId.get(h)); nHijos = hs.length; const dist = hs.reduce((a, h) => a + (Number(h.presupuesto) || 0), 0); porRepartir = presupuesto - dist; { const dd = hs.filter(h => Number(h.duracion) > 0), sd = dd.reduce((a, h) => a + Number(h.duracion), 0); avance = sd ? dd.reduce((a, h) => a + Number(h.duracion) * avanceDe(h.id), 0) / sd : 0; } }
           const o = refProg.value.get(t.id), oT = refTareas.value.get(t.id);
           out.push({ t, n: i + 1, inicio: p.inicio, fin: p.fin, ciclo: p.ciclo, presupuesto, avance, nHijos, abierto: S.ganttAbiertos[t.id] !== false, ac: (costoCompras.value.get(t.fase ? 'S:' + t.id : t.id) || 0) + (modMap.value.get(t.fase ? 'S:' + t.id : t.id) || 0), acMod: modMap.value.get(t.fase ? 'S:' + t.id : t.id) || 0,
             ref: o && o.inicio ? o : null, nuevo: !!base.value && !oT, cambiado: !!oT && (o.inicio !== p.inicio || o.fin !== p.fin || (!t.fase && (Number(oT.presupuesto) !== Number(t.presupuesto) || oT.nombre !== t.nombre))),
-            porRepartir, enPaquete: !t.fase && !!padre, repartoTxt: Cr.textoReparto(t.reparto),
+            porRepartir, enPaquete: !t.fase && !t.grupo && !!padre, sum: !!(t.fase || t.grupo), repartoTxt: Cr.textoReparto(t.reparto),
             predTxt: Cr.textoPredecesoras(e, t.predecesoras), origen: !t.fase && padre ? (t.reparto ? (t.reparto.tipo === 'conceptos' ? 'Por concepto del desglose del scope' : t.reparto.tipo === 'pct' ? Cr.textoReparto(t.reparto) + ' del scope' : 'Valor fijo del scope') : 'Sin parte del scope') : (t.asignaciones || []).map(a => Cr.textoAsignacion(catCot.value, a) + ': ' + dinero(Cr.valorAsignacion(catCot.value, a))).join('\n') });
         });
         return out;
@@ -1767,19 +1769,53 @@
       function agregar(f, fase) {
         const e = est.value; let i = f ? e.tareas.indexOf(f.t) : e.tareas.length - 1;
         /* actividad nueva desde un scope: va al final de las actividades de ese scope */
-        if (f && f.t.fase && !fase) { while (e.tareas[i + 1] && !e.tareas[i + 1].fase && e.tareas[i + 1].nivel === 1) i++; S.ganttAbiertos[f.t.id] = true; }
+        if (f && f.t.fase && !fase) { while (e.tareas[i + 1] && !e.tareas[i + 1].fase && e.tareas[i + 1].nivel >= 1) i++; S.ganttAbiertos[f.t.id] = true; }
         const prev = e.tareas[i];
-        const t = Cr.nuevaTarea({ fase, nivel: fase ? 0 : prev && (prev.fase || prev.nivel === 1) ? 1 : 0, responsable: fase ? '' : pm() });
+        /* debajo de un scope o de un resumen entra como su primera actividad; debajo de una actividad, al mismo nivel */
+        const nivel = fase || !prev ? 0 : prev.fase ? 1 : prev.grupo ? prev.nivel + 1 : prev.nivel || 0;
+        if (prev && prev.grupo) S.ganttAbiertos[prev.id] = true;
+        const t = Cr.nuevaTarea({ fase, nivel, responsable: fase ? '' : pm() });
         if (prev && prev.fase && S.ganttAbiertos[prev.id] === false) S.ganttAbiertos[prev.id] = true;
         e.tareas.splice(i + 1, 0, t); S.selTarea = fase ? null : t.id; enfocar(t.id);
       }
       const setDur = (t, v) => { const n = parseInt(String(v ?? '').replace(/[^0-9]/g, ''), 10); t.duracion = isNaN(n) ? null : n; };
       const setPred = (t, v, el) => { const txt = String(v || '').trim(), l = Cr.leerPredecesoras(est.value, txt, t.id), partes = txt ? txt.split(/[;,]/).filter(s => s.trim()).length : 0; if (partes > l.length) { avisar('No entendí alguna de las dependencias. Escribe el número de fila y, si quieres, el tipo y los días: 2, 3CC, 4FF+2 o 5FC-3. No se puede depender de sí misma ni de un scope.', 'error'); if (el) el.value = Cr.textoPredecesoras(est.value, t.predecesoras); return; } t.predecesoras = l; };
-      const sangrar = (t, n) => { if (t.fase) return; const i = est.value.tareas.indexOf(t); if (n === 1 && !est.value.tareas.slice(0, i).some(x => x.fase)) { avisar('Para meter la actividad en un scope, primero crea un scope arriba de ella.'); return; } if (n === 1 && (t.asignaciones || []).length) { t.asignaciones = []; avisar('La actividad entra al scope: su presupuesto ahora es una parte del presupuesto del scope.'); } if (n === 0 && t.reparto) { t.reparto = null; avisar('La actividad sale del scope: asígnale presupuesto directamente desde la cotización.'); } t.nivel = n; recalcular(); };
+      /* Sangría como en Microsoft Project: n es el nuevo nivel. Si la fila es un resumen, sus actividades se mueven con ella. */
+      const sangrar = (t, n) => {
+        if (t.fase) return; const ts = est.value.tareas, i = ts.indexOf(t), viejo = Number(t.nivel) || 0, prev = ts[i - 1];
+        if (n > viejo) {
+          if (n === 1 && !ts.slice(0, i).some(x => x.fase)) { avisar('Para meter la actividad en un scope, primero crea un scope arriba de ella.'); return; }
+          const tope = !prev ? 0 : prev.fase ? 1 : (Number(prev.nivel) || 0) + 1;
+          if (n > tope) { avisar(prev && !prev.fase && (Number(prev.nivel) || 0) === 0 ? 'Para meter la actividad en un scope, primero crea un scope arriba de ella.' : 'No se puede sangrar más: la fila de arriba tiene que quedar como su grupo.'); return; }
+        }
+        let j = i + 1; while (ts[j] && !ts[j].fase && (Number(ts[j].nivel) || 0) > viejo) j++;
+        const bloque = ts.slice(i, j), d = n - viejo;
+        for (const x of bloque) {
+          const nv = Math.max(0, (Number(x.nivel) || 0) + d);
+          if (viejo === 0 && nv >= 1 && (x.asignaciones || []).length) { x.asignaciones = []; avisar('La actividad entra al scope: su presupuesto ahora es una parte del presupuesto del scope.'); }
+          if (nv === 0 && x.reparto) { x.reparto = null; avisar('La actividad sale del scope: asígnale presupuesto directamente desde la cotización.'); }
+          x.nivel = nv;
+        }
+        /* una actividad no depende del grupo que la contiene: esa dependencia se quita (las del grupo siguen aplicando) */
+        const arr = Cr.fases(est.value).arriba;
+        for (const x of ts) if ((x.predecesoras || []).length) x.predecesoras = x.predecesoras.filter(p => { for (let y = arr.get(x.id); y; y = arr.get(y)) if (y === p.id) return false; return true; });
+        recalcular();
+      };
       function quitar(f) {
-        const e = est.value, t = f.t, hijos = t.fase ? (fz.value.hijos.get(t.id) || []) : [], ids = new Set([t.id, ...hijos]);
+        const e = est.value, t = f.t, hijos = t.fase ? (fz.value.hijos.get(t.id) || []) : [], ids = new Set([t.id, ...(t.fase ? e.tareas.filter(x => fz.value.padre.get(x.id) === t.id).map(x => x.id) : [])]);
         const tieneReportes = cr.value.reportes.some(x => ids.has(x.paquete_id));
-        confirmar(t.fase ? 'Quitar scope' : 'Quitar actividad', (t.fase ? '¿Quitar el scope "' + t.nombre + '"' + (hijos.length ? ' y sus ' + hijos.length + (hijos.length === 1 ? ' actividad' : ' actividades') : '') + '? Su presupuesto vuelve a quedar por asignar en la cotización.' : '¿Quitar la actividad "' + (t.nombre || 'sin nombre') + '"? Su presupuesto vuelve a quedar por asignar.') + (tieneReportes ? ' Tiene reportes de avance: su costo real se sigue contando en el proyecto.' : ''), () => {
+        if (t.grupo) {   /* quitar un resumen deja sus actividades, un nivel a la izquierda */
+          confirmar('Quitar grupo', '¿Quitar el grupo "' + (t.nombre || 'sin nombre') + '"? Sus actividades se quedan en el cronograma, un nivel a la izquierda.', () => {
+            const i = e.tareas.indexOf(t), viejo = Number(t.nivel) || 0;
+            for (let j = i + 1; e.tareas[j] && !e.tareas[j].fase && (Number(e.tareas[j].nivel) || 0) > viejo; j++) e.tareas[j].nivel = Math.max(1, e.tareas[j].nivel - 1);
+            e.tareas = e.tareas.filter(x => x.id !== t.id);
+            for (const x of e.tareas) x.predecesoras = (x.predecesoras || []).filter(p => p.id !== t.id);
+            if (S.selTarea === t.id) S.selTarea = null;
+            recalcular();
+          });
+          return;
+        }
+        confirmar(t.fase ? 'Quitar scope' : 'Quitar actividad', (t.fase ?'¿Quitar el scope "' + t.nombre + '"' + (hijos.length ? ' y sus ' + hijos.length + (hijos.length === 1 ? ' actividad' : ' actividades') : '') + '? Su presupuesto vuelve a quedar por asignar en la cotización.' : '¿Quitar la actividad "' + (t.nombre || 'sin nombre') + '"? Su presupuesto vuelve a quedar por asignar.') + (tieneReportes ? ' Tiene reportes de avance: su costo real se sigue contando en el proyecto.' : ''), () => {
           e.tareas = e.tareas.filter(x => !ids.has(x.id));
           for (const x of e.tareas) x.predecesoras = (x.predecesoras || []).filter(p => !ids.has(p.id));
           if (ids.has(S.selTarea)) S.selTarea = null;
@@ -1805,8 +1841,8 @@
       };
       const objetivoAv = () => {
         const e = est.value, t = e && e.tareas.find(x => x.id === S.selTarea); if (!t) return [];
-        if (!t.fase) return [t];
-        return (fz.value.hijos.get(t.id) || []).map(id => e.tareas.find(x => x.id === id)).filter(Boolean);
+        if (!t.fase && !t.grupo) return [t];
+        return ((t.fase ? fz.value.hijos : fz.value.grupos).get(t.id) || []).map(id => e.tareas.find(x => x.id === id)).filter(Boolean);
       };
       const avanceRapido = p => {
         const ts = objetivoAv();
@@ -1827,12 +1863,15 @@
       const avVista = f => (S.arrastreAv && S.arrastreAv.id === f.t.id ? S.arrastreAv.v : f.avance || 0);
       const setReparto = (t, v, el) => { const rep = Cr.leerReparto(v), err = errorReparto(t, rep); if (err) { avisar(err, 'error'); if (el) el.value = Cr.textoReparto(t.reparto); return; } t.reparto = rep; recalcular(); };
       const toggle = f => { S.ganttAbiertos[f.t.id] = !f.abierto; };
-      const todos = v => { for (const t of est.value.tareas) if (t.fase) S.ganttAbiertos[t.id] = v; };
+      const todos = v => { for (const t of est.value.tareas) if (t.fase || t.grupo) S.ganttAbiertos[t.id] = v; };
       /* paneles con desplazamiento vertical sincronizado y divisor que se arrastra */
       const izq = vref(null), der = vref(null); let sinc = false;
       function sync(desde) { if (sinc) return; const a = desde === 'izq' ? izq.value : der.value, b = desde === 'izq' ? der.value : izq.value; if (a && b && b.scrollTop !== a.scrollTop) { sinc = true; b.scrollTop = a.scrollTop; requestAnimationFrame(() => { sinc = false; }); } }
       function arrastrarCot(ev) { const x0 = ev.clientX, w0 = S.anchoCot; const mover = e => { S.anchoCot = Math.max(280, Math.min(900, w0 - (e.clientX - x0))); }; const soltar = () => { window.removeEventListener('mousemove', mover); window.removeEventListener('mouseup', soltar); }; window.addEventListener('mousemove', mover); window.addEventListener('mouseup', soltar); ev.preventDefault(); }
-      function arrastrar(ev) { const x0 = ev.clientX, w0 = S.anchoTabla; const mover = e => { S.anchoTabla = Math.max(320, Math.min(1100, w0 + e.clientX - x0)); }; const soltar = () => { window.removeEventListener('mousemove', mover); window.removeEventListener('mouseup', soltar); }; window.addEventListener('mousemove', mover); window.addEventListener('mouseup', soltar); ev.preventDefault(); }
+      function arrastrar(ev) { const x0 = ev.clientX, w0 = S.anchoTabla; const mover = e => { S.anchoTabla = Math.max(320, Math.min(1800, w0 + e.clientX - x0)); }; const soltar = () => { window.removeEventListener('mousemove', mover); window.removeEventListener('mouseup', soltar); }; window.addEventListener('mousemove', mover); window.addEventListener('mouseup', soltar); ev.preventDefault(); }
+      /* ancho de la columna Scope / Activity: se arrastra desde el borde derecho del título; la tabla crece lo mismo */
+      const cols = computed(() => ({ gridTemplateColumns: '34px ' + S.anchoNom + 'px 70px 112px 82px 104px 86px 200px 120px' }));
+      function arrastrarNom(ev) { const x0 = ev.clientX, n0 = S.anchoNom, w0 = S.anchoTabla; const mover = e => { const d = e.clientX - x0; S.anchoNom = Math.max(160, Math.min(900, n0 + d)); S.anchoTabla = Math.max(320, Math.min(1800, w0 + S.anchoNom - n0)); }; const soltar = () => { window.removeEventListener('mousemove', mover); window.removeEventListener('mouseup', soltar); }; window.addEventListener('mousemove', mover); window.addEventListener('mouseup', soltar); }
       /* modos */
       const pend = computed(() => Cr.pendiente(cr.value));
       const proponer = () => accion(() => { Cr.iniciarPropuesta(cr.value); }, 'Propuesta abierta: edita el cronograma y luego usa "Enviar solicitud de cambio".');
@@ -1843,7 +1882,7 @@
       const abrirLB = () => { S.dlgLB.abierto = true; S.dlgLB.quien = pm() + ' (Project Manager)'; };
       watch(() => est.value && JSON.stringify(est.value.tareas.map(t => [t.asignaciones, t.reparto, t.nivel, t.fase])), () => { if (ed.value) recalcular(); });
       const porRepartirTotal = computed(() => filas.value.filter(f => f.t.fase).reduce((a, f) => a + (f.presupuesto < 0 ? Math.min(0, f.porRepartir || 0) : Math.max(0, f.porRepartir || 0)), 0));   /* un scope deductivo (costo negativo) resta */
-      return { cr, r, est, ed, base, catCot, iniciarAv, cancelarAv, confirmarAv, pendientesAv, setAvance, avanceRapido, arrastrarAv, avVista, descargarPDF, cambiarCalendario, detalleAC, irMOD, acTotal, origenCompras, izq, der, ESCALA_PX, arrastrarCot, filas, porRepartirTotal, setReparto, tot, bal, aprobado, cabecera, ancho, barra, x, lineas, flechas, H_FILA, agregar, setDur, setPred, sangrar, quitar, seleccionar, toggle, todos, sync, arrastrar, pend, proponer, descartar, crear, restablecer, borrarTodo, abrirLB, hoy };
+      return { cr, r, est, ed, base, catCot, iniciarAv, cols, arrastrarNom, cancelarAv, confirmarAv, pendientesAv, setAvance, avanceRapido, arrastrarAv, avVista, descargarPDF, cambiarCalendario, detalleAC, irMOD, acTotal, origenCompras, izq, der, ESCALA_PX, arrastrarCot, filas, porRepartirTotal, setReparto, tot, bal, aprobado, cabecera, ancho, barra, x, lineas, flechas, H_FILA, agregar, setDur, setPred, sangrar, quitar, seleccionar, toggle, todos, sync, arrastrar, pend, proponer, descartar, crear, restablecer, borrarTodo, abrirLB, hoy };
     },
     mounted() { this.$nextTick(() => { const d = this.$refs.der; if (d) d.scrollLeft = Math.max(0, this.x(this.hoy()) - 200); }); },
     template: `<div>
@@ -1885,33 +1924,34 @@
         <div class="sch-wrap">
           <div class="sch">
             <div class="sch-izq" ref="izq" :style="{ width: S.anchoTabla + 'px' }" @scroll="sync('izq')">
-              <div class="t-fila t-cab"><span class="c-n">#</span><span class="c-nom"><span class="g-exp"><v-icon size="16" class="clic" title="Expandir todo" @click="todos(true)">mdi-chevron-down</v-icon><v-icon size="16" class="clic" title="Contraer todo" @click="todos(false)">mdi-chevron-up</v-icon></span>Scope / Activity</span><span class="c-d r" title="Duración en días calendario">Duration</span><span class="c-f" title="Fecha de inicio">Start</span><span class="c-f2" title="Fecha de fin">Finish</span><span class="c-p" title="De qué actividades depende: número de fila, tipo y días, como en Microsoft Project">Predecessors<v-icon size="15" color="primary" class="clic" style="margin-left:3px" title="Cómo funcionan las dependencias" @click="S.dlgDep = true">mdi-help-circle-outline</v-icon></span><span class="c-av r" title="Avance acumulado de la actividad. En los scopes se calcula con sus actividades, según lo que dura cada una">% Complete</span><span class="c-b r" title="Presupuesto asignado">Budget</span><span class="c-ac r" title="Compras repartidas (pestaña Purchases) más mano de obra directa repartida a los scopes">Actual Cost</span></div>
-              <div v-for="f in filas" :key="f.t.id" class="t-fila" :class="{ fase: f.t.fase, sel: S.selTarea === f.t.id, cambiado: f.cambiado, nuevo: f.nuevo }" @click="seleccionar(f)">
+              <div class="t-fila t-cab" :style="cols"><span class="c-n">#</span><span class="c-nom"><span class="nom-res" title="Arrastra para ensanchar o angostar la columna" @mousedown.stop.prevent="arrastrarNom"></span><span class="g-exp"><v-icon size="16" class="clic" title="Expandir todo" @click="todos(true)">mdi-chevron-down</v-icon><v-icon size="16" class="clic" title="Contraer todo" @click="todos(false)">mdi-chevron-up</v-icon></span>Scope / Activity</span><span class="c-d r" title="Duración en días calendario">Duration</span><span class="c-f" title="Fecha de inicio">Start</span><span class="c-f2" title="Fecha de fin">Finish</span><span class="c-p" title="De qué actividades depende: número de fila, tipo y días, como en Microsoft Project">Predecessors<v-icon size="15" color="primary" class="clic" style="margin-left:3px" title="Cómo funcionan las dependencias" @click="S.dlgDep = true">mdi-help-circle-outline</v-icon></span><span class="c-av r" title="Avance acumulado de la actividad. En los scopes se calcula con sus actividades, según lo que dura cada una">% Complete</span><span class="c-b r" title="Presupuesto asignado">Budget</span><span class="c-ac r" title="Compras repartidas (pestaña Purchases) más mano de obra directa repartida a los scopes">Actual Cost</span></div>
+              <div v-for="f in filas" :key="f.t.id" class="t-fila" :style="cols" :class="{ fase: f.t.fase, grupo: f.t.grupo, sel: S.selTarea === f.t.id, cambiado: f.cambiado, nuevo: f.nuevo }" @click="seleccionar(f)">
                 <span class="c-n">{{ f.n }}</span>
-                <span class="c-nom" :class="{ hijo: !f.t.fase && f.t.nivel }" :style="{ paddingLeft: (f.t.fase ? 2 : f.t.nivel ? 44 : 6) + 'px' }">
-                  <v-icon v-if="f.t.fase" size="17" class="clic" @click.stop="toggle(f)">{{ f.abierto ? 'mdi-chevron-down' : 'mdi-chevron-right' }}</v-icon>
-                  <v-icon v-else-if="f.t.duracion === 0" size="13" color="#455a64" title="Hito">mdi-rhombus</v-icon>
-                  <input v-if="ed" class="ci" :class="{ b: f.t.fase }" :data-nom="f.t.id" :value="f.t.nombre" :placeholder="f.t.fase ? 'Nombre del scope' : 'Nombre de la actividad'" @change="e => f.t.nombre = e.target.value" @keydown.enter.prevent="e => { f.t.nombre = e.target.value; agregar(f, false); }">
-                  <span v-else class="txt" :class="{ b: f.t.fase }" :title="f.t.nombre">{{ f.t.nombre }}</span>
+                <span class="c-nom" :class="{ hijo: !f.t.fase && f.t.nivel }" :style="{ paddingLeft: (f.t.fase ? 2 : f.t.nivel ? (f.t.grupo ? 8 : 26) + f.t.nivel * 18 : 6) + 'px', '--sang': (14 + Math.max(0, (f.t.nivel || 1) - 1) * 18) + 'px' }" :title="f.t.nombre">
+                  <v-icon v-if="f.sum" size="17" class="clic" @click.stop="toggle(f)">{{ f.abierto ? 'mdi-chevron-down' : 'mdi-chevron-right' }}</v-icon>
+                  <v-icon v-else-if="Number(f.t.duracion) === 0" size="13" color="#455a64" title="Hito">mdi-rhombus</v-icon>
+                  <input v-if="ed" class="ci" :class="{ b: f.sum }" :data-nom="f.t.id" :value="f.t.nombre" :placeholder="f.t.fase ? 'Nombre del scope' : f.t.grupo ? 'Nombre del grupo' : 'Nombre de la actividad'" @change="e => f.t.nombre = e.target.value" @keydown.enter.prevent="e => { f.t.nombre = e.target.value; agregar(f, false); }">
+                  <span v-else class="txt" :class="{ b: f.sum }" :title="f.t.nombre">{{ f.t.nombre }}</span>
                   <span v-if="ed && f.t.fase" class="add-act" title="Agregar una actividad a este scope" @click.stop="agregar(f, false)"><v-icon size="14">mdi-plus</v-icon>Actividad</span>
                   <v-icon v-if="ed && f.t.fase" size="16" class="del-scope" title="Quitar este scope" @click.stop="quitar(f)">mdi-delete-outline</v-icon>
                   <span v-if="ed && !f.t.fase" class="hov" @click.stop>
-                    <v-icon v-if="!f.t.fase && f.t.nivel" size="16" title="Sacar del scope" @click="sangrar(f.t, 0)">mdi-format-indent-decrease</v-icon>
-                    <v-icon v-if="!f.t.fase && !f.t.nivel" size="16" title="Meter en el scope de arriba" @click="sangrar(f.t, 1)">mdi-format-indent-increase</v-icon>
+                    <v-icon v-if="f.t.nivel" size="16" :title="f.t.nivel === 1 ? 'Sacar del scope' : 'Quitar sangría (un nivel a la izquierda)'" @click="sangrar(f.t, f.t.nivel - 1)">mdi-format-indent-decrease</v-icon>
+                    <v-icon size="16" :title="f.t.nivel ? 'Aplicar sangría: queda dentro de la fila de arriba, que pasa a ser su grupo' : 'Meter en el scope de arriba'" @click="sangrar(f.t, (f.t.nivel || 0) + 1)">mdi-format-indent-increase</v-icon>
                     <v-icon v-if="!f.t.fase" size="16" title="Insertar actividad debajo" @click="agregar(f, false)">mdi-plus</v-icon>
                     <v-icon size="16" title="Quitar" @click="quitar(f)">mdi-delete-outline</v-icon>
                   </span>
                 </span>
-                <span class="c-d r"><input v-if="ed && !f.t.fase" class="ci r" :class="{ falta: (f.inicio || (f.t.predecesoras || []).length) && !f.fin }" type="text" inputmode="numeric" :value="f.t.duracion" :placeholder="(f.inicio || (f.t.predecesoras || []).length) && !f.fin ? 'días' : '—'" :title="(f.inicio || (f.t.predecesoras || []).length) && !f.fin ? 'Escribe la duración en días' : ''" @change="e => setDur(f.t, e.target.value)"><span v-else class="ci r ro" :class="{ b: f.t.fase }">{{ f.t.fase ? (Cronograma.duracionSegun(est, f.inicio, f.fin) || '—') : (f.t.duracion ?? '—') }}</span></span>
-                <span class="c-f"><campo-fecha v-if="ed && !f.t.fase && !(f.t.predecesoras || []).length" compacto :model-value="f.inicio || f.t.inicio" @update:model-value="v => { f.t.inicio = v; }"></campo-fecha><span v-else class="calc" :class="{ neg: f.ciclo }" :title="(f.t.predecesoras || []).length ? 'Calculada por sus dependencias' : ''"><v-icon v-if="!f.t.fase && (f.t.predecesoras || []).length" size="13">mdi-link-variant</v-icon>{{ f.ciclo ? 'En círculo' : fecha(f.inicio) }}</span></span>
-                <span class="c-f2">{{ fecha(f.fin) }}</span>
+                <span class="c-d r"><input v-if="ed && !f.sum" class="ci r" :class="{ falta: (f.inicio || (f.t.predecesoras || []).length) && !f.fin }" type="text" inputmode="numeric" :value="f.t.duracion" :placeholder="(f.inicio || (f.t.predecesoras || []).length) && !f.fin ? 'días' : '—'" :title="(f.inicio || (f.t.predecesoras || []).length) && !f.fin ? 'Escribe la duración en días' : ''" @change="e => setDur(f.t, e.target.value)"><span v-else class="ci r ro" :class="{ b: f.sum }">{{ f.sum ? (Cronograma.duracionSegun(est, f.inicio, f.fin) || '—') : (f.t.duracion ?? '—') }}</span></span>
+                <span class="c-f"><campo-fecha v-if="ed && !f.sum && !(f.t.predecesoras || []).length" compacto :model-value="f.inicio || f.t.inicio" @update:model-value="v => { f.t.inicio = v; }"></campo-fecha><span v-else class="calc" :class="{ neg: f.ciclo }" :title="(f.t.predecesoras || []).length ? 'Calculada por sus dependencias' : ''"><v-icon v-if="!f.sum && (f.t.predecesoras || []).length" size="13">mdi-link-variant</v-icon><component :is="f.sum ? 'b' : 'span'">{{ f.ciclo ? 'En círculo' : fecha(f.inicio) }}</component></span></span>
+                <span class="c-f2"><component :is="f.sum ? 'b' : 'span'">{{ fecha(f.fin) }}</component></span>
                 <span class="c-p"><input v-if="ed && !f.t.fase" class="ci" :value="f.predTxt" placeholder="—" title="Número de fila, tipo y días. Ejemplos: 2 · 3CC · 4FF+2 · 5FC-3" @change="e => setPred(f.t, e.target.value, e.target)"><span v-else-if="!f.t.fase" :title="f.predTxt">{{ f.predTxt }}</span></span>
-                <span class="c-av r"><template v-if="!f.t.fase && S.modoAv"><input class="ci r av-in" :class="{ cambio: f.t.id in S.avBorrador }" :value="Math.round(avVista(f) * 100)" title="Escribe el avance acumulado (por ejemplo 45 si ya va en 45 %)" @click.stop @change="e => setAvance(f, e.target.value, e.target)" @keydown.enter="e => e.target.blur()"><span class="av-pc">%</span></template><b v-else-if="f.t.fase" :title="'Avance del scope según sus actividades'">{{ Math.round((f.avance || 0) * 100) }} %</b><span v-else>{{ Math.round(avVista(f) * 100) }} %</span></span>
+                <span class="c-av r"><template v-if="!f.sum && S.modoAv"><input class="ci r av-in" :class="{ cambio: f.t.id in S.avBorrador }" :value="Math.round(avVista(f) * 100)" title="Escribe el avance acumulado (por ejemplo 45 si ya va en 45 %)" @click.stop @change="e => setAvance(f, e.target.value, e.target)" @keydown.enter="e => e.target.blur()"><span class="av-pc">%</span></template><b v-else-if="f.sum" :title="f.t.fase ? 'Avance del scope según sus actividades' : 'Avance del grupo según sus actividades'">{{ Math.round((f.avance || 0) * 100) }} %</b><span v-else>{{ Math.round(avVista(f) * 100) }} %</span></span>
                 <span class="c-b r" :title="f.origen">
                   <template v-if="f.t.fase"><span v-if="!(f.t.asignaciones || []).length" class="sin-pres" @click.stop="S.selTarea = f.t.id; S.panelCot = true">Asignar</span><template v-else><v-icon v-if="Math.abs(f.porRepartir) > f.nHijos + 1" size="15" :color="f.porRepartir < 0 ? 'error' : 'warning'" :title="f.porRepartir < 0 ? 'Las actividades reciben ' + dinero(-f.porRepartir) + ' más que el scope' : 'Faltan ' + dinero(f.porRepartir) + ' por repartir entre las actividades'">mdi-alert-circle</v-icon><v-icon size="15" color="primary" class="clic" :title="ed ? 'Editar el presupuesto de este scope' : 'Ver de dónde sale el presupuesto'" @click.stop="S.selTarea = f.t.id; S.panelCot = true">mdi-pencil-outline</v-icon><b class="monto">{{ dinero(f.presupuesto, r, true) }}</b></template></template>
+                  <template v-else-if="f.t.grupo"><b class="monto" title="Suma del presupuesto de las actividades del grupo">{{ f.presupuesto ? dinero(f.presupuesto, r, true) : '—' }}</b></template>
                   <template v-else-if="f.enPaquete"><v-icon size="15" color="primary" class="clic" title="Asignar a esta actividad una parte del presupuesto del scope" @click.stop="S.selTarea = f.t.id; S.panelCot = true">mdi-pencil-outline</v-icon><span v-if="f.presupuesto" class="monto">{{ dinero(f.presupuesto, r, true) }}</span><span v-else-if="ed" class="sin-pres" @click.stop="S.selTarea = f.t.id; S.panelCot = true">Asignar</span><span v-else class="monto">—</span></template>
                   <template v-else-if="f.presupuesto"><v-icon size="15" color="primary" class="clic" :title="ed ? 'Editar el presupuesto' : 'Ver de dónde sale el presupuesto'" @click.stop="S.selTarea = f.t.id; S.panelCot = true">mdi-pencil-outline</v-icon><span class="monto">{{ dinero(f.presupuesto, r, true) }}</span></template><span v-else-if="f.t.duracion !== 0" class="sin-pres" @click.stop="S.selTarea = f.t.id; S.panelCot = true">Asignar</span></span>
-                <span class="c-ac r clic" :title="detalleAC(f)" @click.stop="irMOD(f)"><component :is="f.t.fase ? 'b' : 'span'" class="monto">{{ f.ac ? dinero(f.ac, r, true) : '—' }}</component></span>
+                <span class="c-ac r clic" :title="detalleAC(f)" @click.stop="irMOD(f)"><component :is="f.sum ? 'b' : 'span'" class="monto">{{ f.ac ? dinero(f.ac, r, true) : '—' }}</component></span>
               </div>
             </div>
             <div class="sch-div" title="Arrastra para cambiar el ancho de la tabla" @mousedown="arrastrar"></div>
@@ -1926,8 +1966,8 @@
                     <div v-if="S.selTarea === f.t.id" class="g-selfila" :style="{ top: k * H_FILA + 'px' }"></div>
                     <div v-if="f.ref" class="g-ref" :style="{ left: x(f.ref.inicio) + 'px', width: Math.max(3, x(f.ref.fin) + ESCALA_PX[S.escala] - x(f.ref.inicio)) + 'px', top: (k * H_FILA + 27) + 'px' }" :title="'Línea base versión ' + base.version + ': ' + fecha(f.ref.inicio) + ' → ' + fecha(f.ref.fin)"></div>
                     <template v-if="f.inicio && f.fin">
-                      <div v-if="!f.t.fase && f.t.duracion === 0" class="g-hito" :style="{ left: (x(f.inicio) + ESCALA_PX[S.escala] / 2 - 7) + 'px', top: (k * H_FILA + 10) + 'px' }" :title="f.t.nombre + ': ' + fecha(f.inicio)"></div>
-                      <div v-else class="g-bar" :class="f.t.fase ? 'scope' : 'paquete'" :style="barra(f.inicio, f.fin, k)" :title="f.t.nombre + ': ' + fecha(f.inicio) + ' → ' + fecha(f.fin) + ' · avance ' + pct(f.avance, 0)" @click="seleccionar(f)"><i :style="{ width: Math.min(avVista(f), 1) * 100 + '%' }"></i><em v-if="!f.t.fase && S.escala !== 'meses' && avVista(f)">{{ pct(avVista(f), 0) }}</em><b v-if="!f.t.fase && S.modoAv" class="g-tir" :class="{ on: S.arrastreAv && S.arrastreAv.id === f.t.id }" :style="{ left: Math.min(avVista(f), 1) * 100 + '%' }" title="Arrastra para reportar el avance" @mousedown.stop.prevent="arrastrarAv($event, f)" @click.stop></b></div>
+                      <div v-if="!f.sum && Number(f.t.duracion) === 0" class="g-hito" :style="{ left: (x(f.inicio) + ESCALA_PX[S.escala] / 2 - 7) + 'px', top: (k * H_FILA + 10) + 'px' }" :title="f.t.nombre + ': ' + fecha(f.inicio)"></div>
+                      <div v-else class="g-bar" :class="f.t.fase ? 'scope' : f.t.grupo ? 'scope grupo' : 'paquete'" :style="barra(f.inicio, f.fin, k)" :title="f.t.nombre + ': ' + fecha(f.inicio) + ' → ' + fecha(f.fin) + ' · avance ' + pct(f.avance, 0)" @click="seleccionar(f)"><i :style="{ width: Math.min(avVista(f), 1) * 100 + '%' }"></i><em v-if="!f.t.fase && S.escala !== 'meses' && avVista(f)">{{ pct(avVista(f), 0) }}</em><b v-if="!f.t.fase && S.modoAv" class="g-tir" :class="{ on: S.arrastreAv && S.arrastreAv.id === f.t.id }" :style="{ left: Math.min(avVista(f), 1) * 100 + '%' }" title="Arrastra para reportar el avance" @mousedown.stop.prevent="arrastrarAv($event, f)" @click.stop></b></div>
                     </template>
                   </div>
                   <svg class="g-flechas" :width="ancho" :height="filas.length * H_FILA"><defs><marker id="punta" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#78909c"></path></marker></defs><path v-for="a in flechas" :key="a.k" :d="a.d" fill="none" stroke="#78909c" stroke-width="1.2" marker-end="url(#punta)"></path></svg>
@@ -1999,8 +2039,8 @@
       const elegida = computed(() => (est.value ? est.value.tareas.find(t => t.id === S.selTarea) || null : null));
       const fz = computed(() => (est.value ? Cr.fases(est.value) : { padre: new Map(), hijos: new Map() }));
       /* si la actividad está dentro de un scope, su presupuesto es una parte del scope; si no, recibe de la cotización */
-      const paquete = computed(() => { const t = elegida.value; if (!t || t.fase) return null; const p = fz.value.padre.get(t.id); return p ? est.value.tareas.find(x => x.id === p) : null; });
-      const sel = computed(() => (elegida.value && !paquete.value ? elegida.value : null));
+      const paquete = computed(() => { const t = elegida.value; if (!t || t.fase || t.grupo) return null; const p = fz.value.padre.get(t.id); return p ? est.value.tareas.find(x => x.id === p) : null; });
+      const sel = computed(() => (elegida.value && !paquete.value && !elegida.value.grupo ? elegida.value : null));
       const hermanos = computed(() => (paquete.value ? (fz.value.hijos.get(paquete.value.id) || []).map(id => est.value.tareas.find(x => x.id === id)) : []));
       const porRep = computed(() => (paquete.value ? (Number(paquete.value.presupuesto) || 0) - hermanos.value.reduce((a, h) => a + (Number(h.presupuesto) || 0), 0) : 0));
       const darPct = p => { const rep = { tipo: 'pct', valor: p }, err = errorReparto(elegida.value, rep); if (err) { avisar(err, 'error'); return; } elegida.value.reparto = rep; recalcular(); };
@@ -2137,6 +2177,7 @@
         <div class="cf-lbl">Presupuesto asignado</div>
         <div class="cf-val">{{ dinero(sel.presupuesto) }}<span v-if="cat.total" class="pa-nota"> · {{ pct(sel.presupuesto / cat.total, 1) }} del proyecto</span></div>
       </div>
+      <div v-else-if="elegida && elegida.grupo" class="cot-sel pa-nota">El grupo <b>{{ elegida.nombre || 'sin nombre' }}</b> suma el presupuesto de sus actividades: <b>{{ dinero(elegida.presupuesto) }}</b>. Para asignar presupuesto, selecciona una de sus actividades.</div>
       <div v-else class="cot-sel pa-nota">Selecciona un <b>scope</b> en la tabla para {{ ed ? 'asignarle presupuesto de la cotización' : 'ver de dónde sale su presupuesto' }}, o una actividad para ver o repartir su parte del scope.</div>
       <template v-if="detalle.length && !puede">
         <div class="ct-tit">Detalle del presupuesto de la cotización</div>
