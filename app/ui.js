@@ -20,6 +20,9 @@
     return (v < 0 && !cero ? '-' : '') + g + (s[1] ? ',' + s[1] : '');
   }
   const pct = (v, d = 1) => (v == null || !isFinite(v) ? '—' : num(v * 100, d) + ' %');
+  /* En el cronograma los meses van con su nombre corto en inglés (01 Jan 2026) para que no se confunda el día con el mes */
+  const MES_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const fechaMes = f => { if (!f) return '—'; const [y, m, d] = String(f).slice(0, 10).split('-'); return `${d} ${MES_EN[Number(m) - 1]} ${y}`; };
   const fecha = f => { if (!f) return '—'; const [y, m, d] = String(f).slice(0, 10).split('-'); return `${d}/${m}/${y}`; };
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -1491,13 +1494,14 @@
   /* ---------- Selector de fecha con calendario (el campo de fecha del navegador era muy angosto en la tabla) ---------- */
   const aISO = d => { const z = new Date(d); return z.getFullYear() + '-' + String(z.getMonth() + 1).padStart(2, '0') + '-' + String(z.getDate()).padStart(2, '0'); };
   const CampoFecha = {
-    props: { modelValue: String, max: String, label: String, compacto: Boolean },
+    props: { modelValue: String, max: String, min: String, label: String, compacto: Boolean },
     emits: ['update:modelValue'],
     data: () => ({ abierto: false }),
     computed: {
       valorDate() { return this.modelValue ? new Date(this.modelValue + 'T12:00:00') : null; },
       maxDate() { return this.max ? new Date(this.max + 'T12:00:00') : undefined; },
-      texto() { if (!this.modelValue) return ''; const [y, m, d] = this.modelValue.split('-'); return d + '/' + m + '/' + y; }
+      minDate() { return this.min ? new Date(this.min + 'T12:00:00') : undefined; },
+      texto() { if (!this.modelValue) return ''; if (this.compacto) return fechaMes(this.modelValue); const [y, m, d] = this.modelValue.split('-'); return d + '/' + m + '/' + y; }
     },
     methods: { elegir(d) { if (!d) return; this.$emit('update:modelValue', aISO(d)); this.abierto = false; } },
     template: `<v-menu v-model="abierto" :close-on-content-click="false" location="bottom start">
@@ -1505,7 +1509,7 @@
         <button v-if="compacto" v-bind="props" type="button" class="campo-fecha" :class="{ vacio: !modelValue }" title="Elegir fecha" @click.stop><v-icon size="15">mdi-calendar</v-icon><span>{{ texto || 'Elegir' }}</span></button>
         <v-text-field v-else v-bind="props" :model-value="texto" :label="label" readonly prepend-inner-icon="mdi-calendar" variant="outlined" density="compact"></v-text-field>
       </template>
-      <v-date-picker :model-value="valorDate" @update:model-value="elegir" hide-header color="primary" elevation="8"></v-date-picker>
+      <v-date-picker :model-value="valorDate" :min="minDate" :max="maxDate" @update:model-value="elegir" hide-header color="primary" elevation="8"></v-date-picker>
     </v-menu>`
   };
 
@@ -1637,7 +1641,7 @@
         else if (f.t.fase) { relleno('#f4f7fb'); doc.rect(M, y, gx - M - 2, FH, 'F'); }
         trazo('#eceff2'); doc.setLineWidth(0.15); doc.line(M, y + FH, W - M, y + FH);
         doc.setFontSize(8); doc.setFont('helvetica', f.t.fase || f.t.grupo ? 'bold' : 'normal'); tinta('#1d2731');
-        const val = { n: String(f.n), nom: f.t.nombre || (f.t.fase ? 'Scope sin nombre' : 'Actividad sin nombre'), dur: f.dur == null ? '—' : f.dur + ' d', ini: f.ini ? fecha(f.ini) : '—', fin: f.fin ? fecha(f.fin) : '—', pred: f.pred || '', pres: f.pres ? dinero(f.pres) : '—', ac: f.ac ? dinero(f.ac) : '—' };
+        const val = { n: String(f.n), nom: f.t.nombre || (f.t.fase ? 'Scope sin nombre' : 'Actividad sin nombre'), dur: f.dur == null ? '—' : f.dur + ' d', ini: f.ini ? fechaMes(f.ini) : '—', fin: f.fin ? fechaMes(f.fin) : '—', pred: f.pred || '', pres: f.pres ? dinero(f.pres) : '—', ac: f.ac ? dinero(f.ac) : '—' };
         for (const c of cols) {
           const sang = c.k === 'nom' && f.hijo ? 5 * (Number(f.t.nivel) || 1) : 0;
           if (c.k === 'n') tinta('#90a4ae'); else tinta(f.t.colorTexto || '#1d2731');
@@ -1793,6 +1797,14 @@
         if (prev && prev.fase && S.ganttAbiertos[prev.id] === false) S.ganttAbiertos[prev.id] = true;
         e.tareas.splice(i + 1, 0, t); S.selTarea = fase ? null : t.id; enfocar(t.id);
       }
+      /* Escribir la fecha de fin calcula la duración (como en Project); sin fecha de inicio, la actividad empieza y termina ese día */
+      function setFin(f, v) {
+        if (!v) return;
+        const ini = f.inicio || (!(f.t.predecesoras || []).length ? (f.t.inicio = v) : null);
+        if (!ini) { alert('Esta actividad todavía no tiene fecha de inicio: revisa sus predecesoras.'); return; }
+        if (v < ini) { alert('La fecha de fin no puede ser anterior a la de inicio (' + fechaMes(ini) + ').'); return; }
+        f.t.duracion = Math.max(1, Cronograma.duracionSegun(est.value, ini, v) || 1);
+      }
       const setDur = (t, v) => { const n = parseInt(String(v ?? '').replace(/[^0-9]/g, ''), 10); t.duracion = isNaN(n) ? null : n; };
       const setPred = (t, v, el) => { const txt = String(v || '').trim(), l = Cr.leerPredecesoras(est.value, txt, t.id), partes = txt ? txt.split(/[;,]/).filter(s => s.trim()).length : 0; if (partes > l.length) { avisar('No entendí alguna de las dependencias. Escribe el número de fila y, si quieres, el tipo y los días: 2, 3CC, 4FF+2 o 5FC-3. No se puede depender de sí misma ni de un scope.', 'error'); if (el) el.value = Cr.textoPredecesoras(est.value, t.predecesoras); return; } t.predecesoras = l; };
       /* Sangría como en Microsoft Project: n es el nuevo nivel. Si la fila es un resumen, sus actividades se mueven con ella. */
@@ -1897,7 +1909,7 @@
         for (let i = filas.indexOf(fila) + paso; i >= 0 && i < filas.length; i += paso) { const x = filas[i].children[col] && filas[i].children[col].querySelector(CAMPO); if (x) { x.focus(); alFinal(x); x.scrollIntoView({ block: 'nearest' }); return; } }
         el.blur();
       }
-      const cols = computed(() => ({ gridTemplateColumns: '34px ' + S.anchoNom + 'px 70px 112px 82px 104px 86px 200px 120px' }));
+      const cols = computed(() => ({ gridTemplateColumns: '34px ' + S.anchoNom + 'px 70px 116px 116px 104px 86px 200px 120px' }));
       function arrastrarNom(ev) { const x0 = ev.clientX, n0 = S.anchoNom, w0 = S.anchoTabla; const mover = e => { const d = e.clientX - x0; S.anchoNom = Math.max(160, Math.min(900, n0 + d)); S.anchoTabla = Math.max(320, Math.min(1800, w0 + S.anchoNom - n0)); }; const soltar = () => { window.removeEventListener('mousemove', mover); window.removeEventListener('mouseup', soltar); }; window.addEventListener('mousemove', mover); window.addEventListener('mouseup', soltar); }
       /* modos */
       const pend = computed(() => Cr.pendiente(cr.value));
@@ -1909,7 +1921,7 @@
       const abrirLB = () => { S.dlgLB.abierto = true; S.dlgLB.quien = pm() + ' (Project Manager)'; };
       watch(() => est.value && JSON.stringify(est.value.tareas.map(t => [t.asignaciones, t.reparto, t.nivel, t.fase])), () => { if (ed.value) recalcular(); });
       const porRepartirTotal = computed(() => filas.value.filter(f => f.t.fase).reduce((a, f) => a + (f.presupuesto < 0 ? Math.min(0, f.porRepartir || 0) : Math.max(0, f.porRepartir || 0)), 0));   /* un scope deductivo (costo negativo) resta */
-      return { cr, r, est, ed, base, catCot, iniciarAv, cols, arrastrarNom, teclaSangria, bajar, GRUPOS_COLOR, filaColor, ponerColor, colorBarra, cancelarAv, confirmarAv, pendientesAv, setAvance, avanceRapido, arrastrarAv, avVista, descargarPDF, cambiarCalendario, detalleAC, irMOD, acTotal, origenCompras, izq, der, ESCALA_PX, arrastrarCot, filas, porRepartirTotal, setReparto, tot, bal, aprobado, cabecera, ancho, barra, x, lineas, flechas, H_FILA, agregar, setDur, setPred, sangrar, quitar, seleccionar, toggle, todos, sync, arrastrar, pend, proponer, descartar, crear, restablecer, borrarTodo, abrirLB, hoy };
+      return { cr, r, est, ed, base, catCot, iniciarAv, cols, arrastrarNom, teclaSangria, bajar, setFin, fechaMes, GRUPOS_COLOR, filaColor, ponerColor, colorBarra, cancelarAv, confirmarAv, pendientesAv, setAvance, avanceRapido, arrastrarAv, avVista, descargarPDF, cambiarCalendario, detalleAC, irMOD, acTotal, origenCompras, izq, der, ESCALA_PX, arrastrarCot, filas, porRepartirTotal, setReparto, tot, bal, aprobado, cabecera, ancho, barra, x, lineas, flechas, H_FILA, agregar, setDur, setPred, sangrar, quitar, seleccionar, toggle, todos, sync, arrastrar, pend, proponer, descartar, crear, restablecer, borrarTodo, abrirLB, hoy };
     },
     mounted() { this.$nextTick(() => { const d = this.$refs.der; if (d) d.scrollLeft = Math.max(0, this.x(this.hoy()) - 200); }); },
     template: `<div>
@@ -1977,8 +1989,8 @@
                   </span>
                 </span>
                 <span class="c-d r"><input v-if="ed && !f.sum" class="ci r" :class="{ falta: (f.inicio || (f.t.predecesoras || []).length) && !f.fin }" type="text" inputmode="numeric" :value="f.t.duracion" :placeholder="(f.inicio || (f.t.predecesoras || []).length) && !f.fin ? 'días' : '—'" :title="(f.inicio || (f.t.predecesoras || []).length) && !f.fin ? 'Escribe la duración en días' : ''" @change="e => setDur(f.t, e.target.value)"><span v-else class="ci r ro" :class="{ b: f.sum }">{{ f.sum ? (Cronograma.duracionSegun(est, f.inicio, f.fin) || '—') : (f.t.duracion ?? '—') }}</span></span>
-                <span class="c-f"><campo-fecha v-if="ed && !f.sum && !(f.t.predecesoras || []).length" compacto :model-value="f.inicio || f.t.inicio" @update:model-value="v => { f.t.inicio = v; }"></campo-fecha><span v-else class="calc" :class="{ neg: f.ciclo }" :title="(f.t.predecesoras || []).length ? 'Calculada por sus dependencias' : ''"><v-icon v-if="!f.sum && (f.t.predecesoras || []).length" size="13">mdi-link-variant</v-icon><component :is="f.sum ? 'b' : 'span'">{{ f.ciclo ? 'En círculo' : fecha(f.inicio) }}</component></span></span>
-                <span class="c-f2"><component :is="f.sum ? 'b' : 'span'">{{ fecha(f.fin) }}</component></span>
+                <span class="c-f"><campo-fecha v-if="ed && !f.sum && !(f.t.predecesoras || []).length" compacto :model-value="f.inicio || f.t.inicio" @update:model-value="v => { f.t.inicio = v; }"></campo-fecha><span v-else class="calc" :class="{ neg: f.ciclo }" :title="(f.t.predecesoras || []).length ? 'Calculada por sus dependencias' : ''"><v-icon v-if="!f.sum && (f.t.predecesoras || []).length" size="13">mdi-link-variant</v-icon><component :is="f.sum ? 'b' : 'span'">{{ f.ciclo ? 'En círculo' : fechaMes(f.inicio) }}</component></span></span>
+                <span class="c-f2"><campo-fecha v-if="ed && !f.sum" compacto :model-value="f.fin" :min="f.inicio || undefined" @update:model-value="v => setFin(f, v)"></campo-fecha><component v-else :is="f.sum ? 'b' : 'span'">{{ fechaMes(f.fin) }}</component></span>
                 <span class="c-p"><input v-if="ed && !f.t.fase" class="ci" :value="f.predTxt" placeholder="—" title="Número de fila, tipo y días. Ejemplos: 2 · 3CC · 4FF+2 · 5FC-3" @change="e => setPred(f.t, e.target.value, e.target)"><span v-else-if="!f.t.fase" :title="f.predTxt">{{ f.predTxt }}</span></span>
                 <span class="c-av r"><template v-if="!f.sum && S.modoAv"><input class="ci r av-in" :class="{ cambio: f.t.id in S.avBorrador }" :value="Math.round(avVista(f) * 100)" title="Escribe el avance acumulado (por ejemplo 45 si ya va en 45 %)" @click.stop @change="e => setAvance(f, e.target.value, e.target)" @keydown.enter="e => e.target.blur()"><span class="av-pc">%</span></template><b v-else-if="f.sum" :title="f.t.fase ? 'Avance del scope según sus actividades' : 'Avance del grupo según sus actividades'">{{ Math.round((f.avance || 0) * 100) }} %</b><span v-else>{{ Math.round(avVista(f) * 100) }} %</span></span>
                 <span class="c-b r" :title="f.origen">

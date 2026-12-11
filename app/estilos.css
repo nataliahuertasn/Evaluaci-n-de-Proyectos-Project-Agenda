@@ -139,7 +139,7 @@ body { background: #fff; }
 .sch-der { flex: 1; min-width: 120px; overflow: auto; }
 .sch-div { flex: none; width: 6px; cursor: col-resize; background: #e3e3e3; border-left: 1px solid #d0d0d0; border-right: 1px solid #d0d0d0; }
 .sch-div:hover { background: #bcd3ee; }
-.t-fila { display: grid; grid-template-columns: 34px 250px 70px 112px 82px 104px 86px 200px 120px; height: 34px; align-items: center; font-size: 13px; border-bottom: 1px solid #f0f0f0; width: max-content; min-width: 100%; }
+.t-fila { display: grid; grid-template-columns: 34px 250px 70px 116px 116px 104px 86px 200px 120px; height: 34px; align-items: center; font-size: 13px; border-bottom: 1px solid #f0f0f0; width: max-content; min-width: 100%; }
 .t-fila > span { padding: 0 5px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; height: 100%; display: flex; align-items: center; border-right: 1px solid #f3f3f3; }
 .t-fila > span.r { justify-content: flex-end; }
 .t-fila .c-n { color: #888; font-size: 12px; justify-content: center; background: #fafafa; }
