@@ -1879,7 +1879,7 @@
         e.preventDefault(); e.stopPropagation();
         if (el.tagName === 'INPUT') el.dispatchEvent(new Event('change'));   /* guarda lo escrito antes de bajar */
         const col = [...fila.children].indexOf(celda), filas = [...e.currentTarget.querySelectorAll('.t-fila:not(.t-cab)')], paso = e.shiftKey ? -1 : 1;
-        for (let i = filas.indexOf(fila) + paso; i >= 0 && i < filas.length; i += paso) { const x = filas[i].children[col] && filas[i].children[col].querySelector(CAMPO); if (x) { x.focus(); if (x.select) x.select(); x.scrollIntoView({ block: 'nearest' }); return; } }
+        for (let i = filas.indexOf(fila) + paso; i >= 0 && i < filas.length; i += paso) { const x = filas[i].children[col] && filas[i].children[col].querySelector(CAMPO); if (x) { x.focus(); alFinal(x); x.scrollIntoView({ block: 'nearest' }); return; } }
         el.blur();
       }
       const cols = computed(() => ({ gridTemplateColumns: '34px ' + S.anchoNom + 'px 70px 112px 82px 104px 86px 200px 120px' }));
@@ -2193,7 +2193,7 @@
       <div v-else class="cot-sel pa-nota">Selecciona un <b>scope</b> en la tabla para {{ ed ? 'asignarle presupuesto de la cotización' : 'ver de dónde sale su presupuesto' }}, o una actividad para ver o repartir su parte del scope.</div>
       <template v-if="detalle.length && !puede">
         <div class="ct-tit">Detalle del presupuesto de la cotización</div>
-        <div v-if="nMarcadas" class="ct-lote"><b>{{ nMarcadas }} {{ nMarcadas === 1 ? 'línea seleccionada' : 'líneas seleccionadas' }}</b><span class="asg"><input class="pct-in mini" type="number" min="0" max="100" step="0.1" v-model="lote.pct" placeholder="%" @keydown.enter="aplicarMarcadas"><span>%</span></span><v-btn size="small" color="primary" variant="flat" @click="aplicarMarcadas">Aplicar</v-btn><v-btn size="small" variant="text" @click="limpiarMarcadas">Quitar selección</v-btn></div>
+        <div v-if="nMarcadas" class="ct-lote"><b>{{ nMarcadas }} {{ nMarcadas === 1 ? 'línea seleccionada' : 'líneas seleccionadas' }}</b><span class="asg"><input class="pct-in mini" type="text" inputmode="decimal" v-model="lote.pct" placeholder="%" @keydown.enter="aplicarMarcadas"><span>%</span></span><v-btn size="small" color="primary" variant="flat" @click="aplicarMarcadas">Aplicar</v-btn><v-btn size="small" variant="text" @click="limpiarMarcadas">Quitar selección</v-btn></div>
         <div class="ct-wrap"><table class="ct">
           <thead><tr><th>Concepto de la cotización</th><th class="r">Valor</th><th class="r">{{ paquete ? 'Disponible' : '% del scope' }}</th><th v-if="paquete" class="r">Asignar %</th></tr></thead>
           <tbody>
@@ -2202,7 +2202,7 @@
                 <td v-if="paquete"></td></tr>
               <tr v-for="p in g.partidas" :key="p.clave" class="cc"><td><div class="d-flex align-center"><input v-if="paquete && ed" type="checkbox" class="ct-chk" :checked="!!marcadas[p.clave]" @change="e => marcar(p.clave, e.target.checked)"><div style="min-width:0"><div class="ct-nom" style="padding-left:14px" :title="p.nombre">{{ p.nombre }}</div><small style="padding-left:14px">{{ Cr.NOMBRE_SECCION[p.seccion] }}</small></div></div></td><td class="r">{{ dinero(p.valor, null, true) }}<small v-if="paquete && pctConcepto(p.clave) !== ''" class="pos">= {{ dinero(p.valor * pctConcepto(p.clave) / 100, null, true) }}</small></td>
                 <td class="r"><template v-if="paquete"><span :class="usoConcepto(p.clave) >= 99.999 ? 'neg' : 'pos'" title="Lo que queda sin asignar de esta línea, después de lo que ya tienen todas las actividades del scope, incluida esta">{{ num(Math.max(0, 100 - usoConcepto(p.clave)), 0) }} %</span></template><template v-else>{{ pct(g.valor ? p.valor / g.valor : 0, 1) }}</template></td>
-                <td v-if="paquete" class="r"><span v-if="ed" class="asg"><input class="pct-in mini" type="number" min="0" max="100" step="0.1" :value="pctConcepto(p.clave)" placeholder="%" @change="e => ponerFila(p.clave, e.target.value, e.target)" @keydown.enter="e => e.target.blur()"><span>%</span></span><span v-else>{{ pctConcepto(p.clave) !== '' ? num(pctConcepto(p.clave), 1) + ' %' : '—' }}</span></td></tr>
+                <td v-if="paquete" class="r"><span v-if="ed" class="asg"><input class="pct-in mini" type="text" inputmode="decimal" :value="pctConcepto(p.clave)" placeholder="%" @change="e => ponerFila(p.clave, e.target.value, e.target)" @keydown.enter="e => e.target.blur()"><span>%</span></span><span v-else>{{ pctConcepto(p.clave) !== '' ? num(pctConcepto(p.clave), 1) + ' %' : '—' }}</span></td></tr>
             </template>
           </tbody></table></div>
         <p v-if="paquete" class="pa-nota" style="margin:8px 2px 0">Asigna a la actividad <b>{{ elegida.nombre || 'sin nombre' }}</b> un % de cada ítem de la cotización. Disponible: lo que queda sin asignar de cada línea, ya restado lo de todas las actividades del scope, incluida esta. Marca varias líneas y escribe el % en cualquiera de ellas: se pone en todas las marcadas.</p>
@@ -2210,7 +2210,7 @@
       <template v-else>
       <div class="ct-tit">Detalle del presupuesto de la cotización</div>
       <div v-if="ed && sel && asig('total')" class="ct-aviso">Este scope tiene un % global del proyecto. Para asignar por scope o por concepto, quita primero ese porcentaje.</div>
-      <div v-if="nMarcadas" class="ct-lote"><b>{{ nMarcadas }} {{ nMarcadas === 1 ? 'línea seleccionada' : 'líneas seleccionadas' }}</b><span class="asg"><input class="pct-in mini" type="number" min="0" max="100" step="0.1" v-model="lote.pct" placeholder="%" @keydown.enter="aplicarMarcadas"><span>%</span></span><v-btn size="small" color="primary" variant="flat" @click="aplicarMarcadas">Aplicar</v-btn><v-btn size="small" variant="text" @click="limpiarMarcadas">Quitar selección</v-btn></div>
+      <div v-if="nMarcadas" class="ct-lote"><b>{{ nMarcadas }} {{ nMarcadas === 1 ? 'línea seleccionada' : 'líneas seleccionadas' }}</b><span class="asg"><input class="pct-in mini" type="text" inputmode="decimal" v-model="lote.pct" placeholder="%" @keydown.enter="aplicarMarcadas"><span>%</span></span><v-btn size="small" color="primary" variant="flat" @click="aplicarMarcadas">Aplicar</v-btn><v-btn size="small" variant="text" @click="limpiarMarcadas">Quitar selección</v-btn></div>
       <div class="ct-wrap"><table class="ct">
         <thead><tr><th>Scope de la cotización</th><th class="r">% asignado</th><th class="r">Asignar %</th><th class="r">Equivale a</th></tr></thead>
         <tbody>
@@ -2225,7 +2225,7 @@
               <tr v-for="p in s.partidas" :key="p.clave" class="cc" :class="{ lleno: bal.libre(p.clave) <= 1e-6 && !asig('concepto', p.clave) }">
                 <td><div class="d-flex align-center" style="padding-left:18px"><input v-if="puede && !asig('total')" type="checkbox" class="ct-chk" :checked="!!marcadas[p.clave]" @change="e => marcar(p.clave, e.target.checked)"><div style="min-width:0"><div class="ct-nom" style="padding-left:24px" :title="p.nombre">{{ p.nombre }}</div><small style="padding-left:24px">{{ Cr.NOMBRE_SECCION[p.seccion] }} · {{ dinero(p.valor, null, true) }}</small></div></div></td>
                 <td class="r">{{ pct(Math.min(bal.uso.get(p.clave), 9.99), 0) }}<small :class="bal.libre(p.clave) <= 1e-6 ? 'neg' : 'pos'">{{ bal.libre(p.clave) <= 1e-6 ? 'agotado' : 'disp. ' + num(bal.libre(p.clave) * 100, 0) + ' %' }}</small></td>
-                <td class="r"><span v-if="puede && !asig('total')" class="asg"><input class="pct-in mini" type="number" min="0" max="100" step="0.1" :value="asig('concepto', p.clave) ? Math.round(asig('concepto', p.clave).pct * 10) / 10 : asig('scope', s.id) ? Math.round(asig('scope', s.id).pct * 10) / 10 : ''" :placeholder="num(bal.libre(p.clave) * 100, 0)" @change="e => ponerFila(p.clave, e.target.value, e.target)" @keydown.enter="e => e.target.blur()"><span>%</span></span><span v-else>{{ asig('concepto', p.clave) ? num(asig('concepto', p.clave).pct, 1) + ' %' : '—' }}</span></td>
+                <td class="r"><span v-if="puede && !asig('total')" class="asg"><input class="pct-in mini" type="text" inputmode="decimal" :value="asig('concepto', p.clave) ? Math.round(asig('concepto', p.clave).pct * 10) / 10 : asig('scope', s.id) ? Math.round(asig('scope', s.id).pct * 10) / 10 : ''" :placeholder="num(bal.libre(p.clave) * 100, 0)" @change="e => ponerFila(p.clave, e.target.value, e.target)" @keydown.enter="e => e.target.blur()"><span>%</span></span><span v-else>{{ asig('concepto', p.clave) ? num(asig('concepto', p.clave).pct, 1) + ' %' : '—' }}</span></td>
                 <td class="r">{{ asig('concepto', p.clave) ? dinero(Cr.valorAsignacion(cat, asig('concepto', p.clave)), null, true) : '—' }}</td>
               </tr>
             </template>
@@ -2736,6 +2736,9 @@
     theme: { themes: { light: { colors: { primary: '#1976D2', error: '#e53935', success: '#36c25b', warning: '#f6c026' } } } },
     defaults: { VBtn: { style: 'letter-spacing:1.2px;font-weight:500' } }
   });
+  /* En las casillas de la tabla del cronograma y de los porcentajes, el cursor queda siempre al final del valor (a la derecha) */
+  const alFinal = el => { try { const n = String(el.value || '').length; el.setSelectionRange(n, n); } catch (e) { /* casilla sin cursor de texto */ } };
+  document.addEventListener('click', e => { const el = e.target; if (el && el.tagName === 'INPUT' && el.matches('input.ci, input.pct-in, input.av-in')) alFinal(el); });
   const app = createApp(App);
   Object.assign(app.config.globalProperties, { S, num, pct, fecha, dinero, ventaOriginal, nombreScope, nombreFamilia, asignarScope, asignarFamilia, abrirProyecto, irA, SECCION, Motor, Cronograma });
   Object.defineProperty(app.config.globalProperties, 'ctx', { get: () => ctx.value });
