@@ -10867,6 +10867,16 @@ window.DATOS_EJEMPLO = {"proyectos":[
       /* ancho de la columna Scope / Activity: se arrastra desde el borde derecho del título; la tabla crece lo mismo */
       /* Tab sangra y Mayúscula + Tab quita sangría (también Alt + Mayúscula + flechas, como en Microsoft Project) */
       const teclaSangria = (ev, f) => { if (f.t.fase) return; ev.preventDefault(); f.t.nombre = ev.target.value; if (ev.shiftKey) { if (f.t.nivel) sangrar(f.t, f.t.nivel - 1); } else sangrar(f.t, (f.t.nivel || 0) + 1); enfocar(f.t.id); };
+      /* Enter baja a la misma columna de la fila siguiente, como en Excel (Mayúscula + Enter sube) */
+      function bajar(e) {
+        const el = e.target, CAMPO = 'input.ci, input.av-in, button.campo-fecha'; if (!el.matches || !el.matches(CAMPO)) return;
+        const celda = el.closest('.t-fila > span'), fila = el.closest('.t-fila'); if (!celda || !fila) return;
+        e.preventDefault(); e.stopPropagation();
+        if (el.tagName === 'INPUT') el.dispatchEvent(new Event('change'));   /* guarda lo escrito antes de bajar */
+        const col = [...fila.children].indexOf(celda), filas = [...e.currentTarget.querySelectorAll('.t-fila:not(.t-cab)')], paso = e.shiftKey ? -1 : 1;
+        for (let i = filas.indexOf(fila) + paso; i >= 0 && i < filas.length; i += paso) { const x = filas[i].children[col] && filas[i].children[col].querySelector(CAMPO); if (x) { x.focus(); if (x.select) x.select(); x.scrollIntoView({ block: 'nearest' }); return; } }
+        el.blur();
+      }
       const cols = computed(() => ({ gridTemplateColumns: '34px ' + S.anchoNom + 'px 70px 112px 82px 104px 86px 200px 120px' }));
       function arrastrarNom(ev) { const x0 = ev.clientX, n0 = S.anchoNom, w0 = S.anchoTabla; const mover = e => { const d = e.clientX - x0; S.anchoNom = Math.max(160, Math.min(900, n0 + d)); S.anchoTabla = Math.max(320, Math.min(1800, w0 + S.anchoNom - n0)); }; const soltar = () => { window.removeEventListener('mousemove', mover); window.removeEventListener('mouseup', soltar); }; window.addEventListener('mousemove', mover); window.addEventListener('mouseup', soltar); }
       /* modos */
@@ -10879,7 +10889,7 @@ window.DATOS_EJEMPLO = {"proyectos":[
       const abrirLB = () => { S.dlgLB.abierto = true; S.dlgLB.quien = pm() + ' (Project Manager)'; };
       watch(() => est.value && JSON.stringify(est.value.tareas.map(t => [t.asignaciones, t.reparto, t.nivel, t.fase])), () => { if (ed.value) recalcular(); });
       const porRepartirTotal = computed(() => filas.value.filter(f => f.t.fase).reduce((a, f) => a + (f.presupuesto < 0 ? Math.min(0, f.porRepartir || 0) : Math.max(0, f.porRepartir || 0)), 0));   /* un scope deductivo (costo negativo) resta */
-      return { cr, r, est, ed, base, catCot, iniciarAv, cols, arrastrarNom, teclaSangria, cancelarAv, confirmarAv, pendientesAv, setAvance, avanceRapido, arrastrarAv, avVista, descargarPDF, cambiarCalendario, detalleAC, irMOD, acTotal, origenCompras, izq, der, ESCALA_PX, arrastrarCot, filas, porRepartirTotal, setReparto, tot, bal, aprobado, cabecera, ancho, barra, x, lineas, flechas, H_FILA, agregar, setDur, setPred, sangrar, quitar, seleccionar, toggle, todos, sync, arrastrar, pend, proponer, descartar, crear, restablecer, borrarTodo, abrirLB, hoy };
+      return { cr, r, est, ed, base, catCot, iniciarAv, cols, arrastrarNom, teclaSangria, bajar, cancelarAv, confirmarAv, pendientesAv, setAvance, avanceRapido, arrastrarAv, avVista, descargarPDF, cambiarCalendario, detalleAC, irMOD, acTotal, origenCompras, izq, der, ESCALA_PX, arrastrarCot, filas, porRepartirTotal, setReparto, tot, bal, aprobado, cabecera, ancho, barra, x, lineas, flechas, H_FILA, agregar, setDur, setPred, sangrar, quitar, seleccionar, toggle, todos, sync, arrastrar, pend, proponer, descartar, crear, restablecer, borrarTodo, abrirLB, hoy };
     },
     mounted() { this.$nextTick(() => { const d = this.$refs.der; if (d) d.scrollLeft = Math.max(0, this.x(this.hoy()) - 200); }); },
     template: `<div>
@@ -10920,14 +10930,14 @@ window.DATOS_EJEMPLO = {"proyectos":[
         </div>
         <div class="sch-wrap">
           <div class="sch">
-            <div class="sch-izq" ref="izq" :style="{ width: S.anchoTabla + 'px' }" @scroll="sync('izq')">
+            <div class="sch-izq" ref="izq" :style="{ width: S.anchoTabla + 'px' }" @scroll="sync('izq')" @keydown.enter.capture="bajar">
               <div class="t-fila t-cab" :style="cols"><span class="c-n">#</span><span class="c-nom"><span class="nom-res" title="Arrastra para ensanchar o angostar la columna" @mousedown.stop.prevent="arrastrarNom"></span><span class="g-exp"><v-icon size="16" class="clic" title="Expandir todo" @click="todos(true)">mdi-chevron-down</v-icon><v-icon size="16" class="clic" title="Contraer todo" @click="todos(false)">mdi-chevron-up</v-icon></span>Scope / Activity</span><span class="c-d r" title="Duración en días calendario">Duration</span><span class="c-f" title="Fecha de inicio">Start</span><span class="c-f2" title="Fecha de fin">Finish</span><span class="c-p" title="De qué actividades depende: número de fila, tipo y días, como en Microsoft Project">Predecessors<v-icon size="15" color="primary" class="clic" style="margin-left:3px" title="Cómo funcionan las dependencias" @click="S.dlgDep = true">mdi-help-circle-outline</v-icon></span><span class="c-av r" title="Avance acumulado de la actividad. En los scopes se calcula con sus actividades, según lo que dura cada una">% Complete</span><span class="c-b r" title="Presupuesto asignado">Budget</span><span class="c-ac r" title="Compras repartidas (pestaña Purchases) más mano de obra directa repartida a los scopes">Actual Cost</span></div>
               <div v-for="f in filas" :key="f.t.id" class="t-fila" :style="cols" :class="{ fase: f.t.fase, grupo: f.t.grupo, sel: S.selTarea === f.t.id, cambiado: f.cambiado, nuevo: f.nuevo }" @click="seleccionar(f)">
                 <span class="c-n">{{ f.n }}</span>
                 <span class="c-nom" :class="{ hijo: !f.t.fase && f.t.nivel }" :style="{ paddingLeft: (f.t.fase ? 2 : f.t.nivel ? (f.t.grupo ? 34 : 38) + (f.t.nivel - 1) * 28 : 6) + 'px', '--sang': (14 + Math.max(0, (f.t.nivel || 1) - 1) * 28) + 'px' }" :title="f.t.nombre">
                   <v-icon v-if="f.sum" size="17" class="clic" @click.stop="toggle(f)">{{ f.abierto ? 'mdi-chevron-down' : 'mdi-chevron-right' }}</v-icon>
                   <v-icon v-else-if="f.t.duracion === 0" size="13" color="#455a64" title="Hito">mdi-rhombus</v-icon>
-                  <input v-if="ed" class="ci" :class="{ b: f.sum }" :data-nom="f.t.id" :value="f.t.nombre" :placeholder="f.t.fase ? 'Nombre del scope' : f.t.grupo ? 'Nombre del grupo' : 'Nombre de la actividad'" @change="e => f.t.nombre = e.target.value" @keydown.enter.prevent="e => { f.t.nombre = e.target.value; agregar(f, false); }" @keydown.tab="e => teclaSangria(e, f)" @keydown.alt.shift.right.prevent="f.t.fase || sangrar(f.t, (f.t.nivel || 0) + 1)" @keydown.alt.shift.left.prevent="f.t.fase || !f.t.nivel || sangrar(f.t, f.t.nivel - 1)">
+                  <input v-if="ed" class="ci" :class="{ b: f.sum }" :data-nom="f.t.id" :value="f.t.nombre" :placeholder="f.t.fase ? 'Nombre del scope' : f.t.grupo ? 'Nombre del grupo' : 'Nombre de la actividad'" @change="e => f.t.nombre = e.target.value" @keydown.tab="e => teclaSangria(e, f)" @keydown.alt.shift.right.prevent="f.t.fase || sangrar(f.t, (f.t.nivel || 0) + 1)" @keydown.alt.shift.left.prevent="f.t.fase || !f.t.nivel || sangrar(f.t, f.t.nivel - 1)">
                   <span v-else class="txt" :class="{ b: f.sum }" :title="f.t.nombre">{{ f.t.nombre }}</span>
                   <span v-if="ed && f.t.fase" class="add-act" title="Agregar una actividad a este scope" @click.stop="agregar(f, false)"><v-icon size="14">mdi-plus</v-icon>Actividad</span>
                   <v-icon v-if="ed && f.t.fase" size="16" class="del-scope" title="Quitar este scope" @click.stop="quitar(f)">mdi-delete-outline</v-icon>
