@@ -524,6 +524,19 @@ table.ct .ct-chk { width: 15px; height: 15px; margin: 0 6px 0 0; flex: none; cur
 /* la franja para poner el mismo % a varias líneas queda fija arriba al bajar por la cotización */
 .ct-lote { position: sticky; top: -10px; z-index: 5; min-height: 40px; box-shadow: 0 2px 4px rgba(0,0,0,.08); }
 .ct-lote.vacio { background: #f5f8fc; }
+/* colores por fila, como en Microsoft Project */
+.t-fila.pintada .c-n { background: rgba(255,255,255,.35); }
+.t-fila.pintada.sel { box-shadow: inset 0 0 0 2px #1976D2; }
+.g-bar.paquete i, .g-bar.scope i { background: var(--avance, #1976D2); }
+.g-bar.scope i { background: var(--avance, #455a64); }
+.paleta { background: #fff; border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,.18); padding: 10px 12px; width: 300px; font-size: 13px; }
+.pal-fila { margin-bottom: 8px; color: #455a64; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pal-g { margin-bottom: 10px; } .pal-t { font-weight: 600; font-size: 12px; color: #37474f; margin-bottom: 5px; }
+.pal-c { display: flex; flex-wrap: wrap; gap: 5px; }
+.pal-c span { width: 22px; height: 22px; border-radius: 4px; border: 1px solid rgba(0,0,0,.15); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.pal-c span:hover { transform: scale(1.12); } .pal-c span.on { outline: 2px solid #1976D2; outline-offset: 1px; }
+.pal-c span.nada .v-icon { color: #9e9e9e; }
+.pal-pie { border-top: 1px solid #eee; padding-top: 7px; font-size: 12px; } .pal-pie a { cursor: pointer; color: #1976D2; }
 
 </style>
 </head>
@@ -10575,6 +10588,7 @@ window.DATOS_EJEMPLO = {"proyectos":[
     const doc = new J({ orientation: 'landscape', unit: 'mm', format: 'a3' });
     const W = 420, H = 297, M = 10, FH = 6.4, CH = 11, lab = e.calendario === 'laborable';
     const col = (hex) => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+    const aclarar = h => { const c = col(h); return '#' + c.map(v => Math.round(v + (255 - v) * 0.5).toString(16).padStart(2, '0')).join(''); };
     const relleno = h => doc.setFillColor(...col(h)), trazo = h => doc.setDrawColor(...col(h)), tinta = h => doc.setTextColor(...col(h));
     const corta = (s, w) => { s = String(s ?? ''); if (doc.getTextWidth(s) <= w) return s; while (s.length > 1 && doc.getTextWidth(s + '…') > w) s = s.slice(0, -1); return s + '…'; };
     /* filas */
@@ -10630,13 +10644,14 @@ window.DATOS_EJEMPLO = {"proyectos":[
       lote.forEach((f, i) => {
         const y = ys + i * FH, yc = y + FH / 2;
         if (f.total) { relleno('#e3eefb'); doc.rect(M, y, W - 2 * M, FH, 'F'); trazo('#1565c0'); doc.setLineWidth(0.4); doc.line(M, y, W - M, y); }
+        else if (f.t.colorFondo) { relleno(f.t.colorFondo); doc.rect(M, y, gx - M - 2, FH, 'F'); }
         else if (f.t.fase) { relleno('#f4f7fb'); doc.rect(M, y, gx - M - 2, FH, 'F'); }
         trazo('#eceff2'); doc.setLineWidth(0.15); doc.line(M, y + FH, W - M, y + FH);
         doc.setFontSize(8); doc.setFont('helvetica', f.t.fase || f.t.grupo ? 'bold' : 'normal'); tinta('#1d2731');
         const val = { n: String(f.n), nom: f.t.nombre || (f.t.fase ? 'Scope sin nombre' : 'Actividad sin nombre'), dur: f.dur == null ? '—' : f.dur + ' d', ini: f.ini ? fecha(f.ini) : '—', fin: f.fin ? fecha(f.fin) : '—', pred: f.pred || '', pres: f.pres ? dinero(f.pres) : '—', ac: f.ac ? dinero(f.ac) : '—' };
         for (const c of cols) {
           const sang = c.k === 'nom' && f.hijo ? 5 * (Number(f.t.nivel) || 1) : 0;
-          if (c.k === 'n') tinta('#90a4ae'); else tinta('#1d2731');
+          if (c.k === 'n') tinta('#90a4ae'); else tinta(f.t.colorTexto || '#1d2731');
           doc.text(corta(val[c.k], c.w - 3 - sang), c.r ? c.x + c.w - 1.5 : c.x + 1.5 + sang, yc + 1.2, { align: c.r ? 'right' : 'left' });
         }
         /* barra */
@@ -10648,12 +10663,12 @@ window.DATOS_EJEMPLO = {"proyectos":[
         if (!f.fin) return;
         const xa = xDe(f.ini), xb = Math.max(xa + 0.6, xFinDe(f.fin));
         if (f.t.fase) {
-          relleno('#37474f'); doc.rect(xa, yc - 0.9, xb - xa, 1.8, 'F');
+          relleno(f.t.colorBarra || '#37474f'); doc.rect(xa, yc - 0.9, xb - xa, 1.8, 'F');
           doc.triangle(xa, yc - 0.9, xa + 1.6, yc - 0.9, xa, yc + 1.9, 'F'); doc.triangle(xb, yc - 0.9, xb - 1.6, yc - 0.9, xb, yc + 1.9, 'F');
           if (f.av > 0) { relleno('#1976D2'); doc.rect(xa, yc - 0.45, (xb - xa) * Math.min(1, f.av), 0.9, 'F'); }
         } else {
-          relleno('#90caf9'); doc.rect(xa, yc - 1.6, xb - xa, 3.2, 'F');
-          if (f.av > 0) { relleno('#1976D2'); doc.rect(xa, yc - 0.6, (xb - xa) * Math.min(1, f.av), 1.2, 'F'); }
+          relleno(f.t.colorBarra ? aclarar(f.t.colorBarra) : '#90caf9'); doc.rect(xa, yc - 1.6, xb - xa, 3.2, 'F');
+          if (f.av > 0) { relleno(f.t.colorBarra || '#1976D2'); doc.rect(xa, yc - 0.6, (xb - xa) * Math.min(1, f.av), 1.2, 'F'); }
           if (xb + 2 < gx + gw - 20) { doc.setFontSize(6.5); tinta('#78909c'); doc.text(corta(f.t.nombre || '', gx + gw - xb - 3), xb + 1.5, yc + 0.9); }
         }
       });
@@ -10730,6 +10745,19 @@ window.DATOS_EJEMPLO = {"proyectos":[
       const px = computed(() => ESCALA_PX[S.escala]);
       const x = f => (Cr.dia(f) - rango.value.a) / Cr.DIA * px.value;
       const ancho = computed(() => ((rango.value.b - rango.value.a) / Cr.DIA + 1) * px.value);
+      /* Colores por fila, como en Microsoft Project: relleno de la fila, color de la letra y color de la barra del Gantt */
+      const GRUPOS_COLOR = [
+        { k: 'colorFondo', t: 'Relleno de la fila', colores: [{ v: '', n: 'Sin relleno' }, { v: '#fff59d', n: 'Amarillo' }, { v: '#ffcc80', n: 'Naranja' }, { v: '#ef9a9a', n: 'Rojo' }, { v: '#f8bbd0', n: 'Rosado' }, { v: '#ce93d8', n: 'Morado' }, { v: '#90caf9', n: 'Azul' }, { v: '#80deea', n: 'Turquesa' }, { v: '#a5d6a7', n: 'Verde' }, { v: '#e0e0e0', n: 'Gris' }] },
+        { k: 'colorTexto', t: 'Color de la letra', colores: [{ v: '', n: 'Automático' }, { v: '#c62828', n: 'Rojo' }, { v: '#ef6c00', n: 'Naranja' }, { v: '#2e7d32', n: 'Verde' }, { v: '#1565c0', n: 'Azul' }, { v: '#6a1b9a', n: 'Morado' }, { v: '#757575', n: 'Gris' }, { v: '#000000', n: 'Negro' }] },
+        { k: 'colorBarra', t: 'Color de la barra en el Gantt', colores: [{ v: '', n: 'Automático' }, { v: '#e53935', n: 'Rojo' }, { v: '#fb8c00', n: 'Naranja' }, { v: '#fdd835', n: 'Amarillo' }, { v: '#43a047', n: 'Verde' }, { v: '#00acc1', n: 'Turquesa' }, { v: '#1e88e5', n: 'Azul' }, { v: '#8e24aa', n: 'Morado' }, { v: '#d81b60', n: 'Rosado' }, { v: '#6d4c41', n: 'Café' }, { v: '#546e7a', n: 'Gris' }] }
+      ];
+      const filaColor = computed(() => S.selTarea && cr.value ? (cr.value.trabajo.tareas || []).find(t => t.id === S.selTarea) || null : null);
+      function ponerColor(k, v) {
+        const t = filaColor.value; if (!t) return;
+        for (const c of (k ? [k] : GRUPOS_COLOR.map(g => g.k))) { if (k && v) t[c] = v; else delete t[c]; }
+      }
+      /* la barra toma el color elegido; el avance se pinta con el mismo color más oscuro */
+      const colorBarra = t => t.colorBarra ? { background: t.colorBarra + '80', '--avance': t.colorBarra } : null;
       const barra = (i, f, k) => ({ left: x(i) + 'px', width: Math.max(3, x(f) + px.value - x(i)) + 'px', top: (k * H_FILA + 9) + 'px' });
       const cabecera = computed(() => {
         const { a, b } = rango.value, p = px.value, D = Cr.DIA, arriba = [], abajo = [];
@@ -10892,7 +10920,7 @@ window.DATOS_EJEMPLO = {"proyectos":[
       const abrirLB = () => { S.dlgLB.abierto = true; S.dlgLB.quien = pm() + ' (Project Manager)'; };
       watch(() => est.value && JSON.stringify(est.value.tareas.map(t => [t.asignaciones, t.reparto, t.nivel, t.fase])), () => { if (ed.value) recalcular(); });
       const porRepartirTotal = computed(() => filas.value.filter(f => f.t.fase).reduce((a, f) => a + (f.presupuesto < 0 ? Math.min(0, f.porRepartir || 0) : Math.max(0, f.porRepartir || 0)), 0));   /* un scope deductivo (costo negativo) resta */
-      return { cr, r, est, ed, base, catCot, iniciarAv, cols, arrastrarNom, teclaSangria, bajar, cancelarAv, confirmarAv, pendientesAv, setAvance, avanceRapido, arrastrarAv, avVista, descargarPDF, cambiarCalendario, detalleAC, irMOD, acTotal, origenCompras, izq, der, ESCALA_PX, arrastrarCot, filas, porRepartirTotal, setReparto, tot, bal, aprobado, cabecera, ancho, barra, x, lineas, flechas, H_FILA, agregar, setDur, setPred, sangrar, quitar, seleccionar, toggle, todos, sync, arrastrar, pend, proponer, descartar, crear, restablecer, borrarTodo, abrirLB, hoy };
+      return { cr, r, est, ed, base, catCot, iniciarAv, cols, arrastrarNom, teclaSangria, bajar, GRUPOS_COLOR, filaColor, ponerColor, colorBarra, cancelarAv, confirmarAv, pendientesAv, setAvance, avanceRapido, arrastrarAv, avVista, descargarPDF, cambiarCalendario, detalleAC, irMOD, acTotal, origenCompras, izq, der, ESCALA_PX, arrastrarCot, filas, porRepartirTotal, setReparto, tot, bal, aprobado, cabecera, ancho, barra, x, lineas, flechas, H_FILA, agregar, setDur, setPred, sangrar, quitar, seleccionar, toggle, todos, sync, arrastrar, pend, proponer, descartar, crear, restablecer, borrarTodo, abrirLB, hoy };
     },
     mounted() { this.$nextTick(() => { const d = this.$refs.der; if (d) d.scrollLeft = Math.max(0, this.x(this.hoy()) - 200); }); },
     template: `<div>
@@ -10908,6 +10936,14 @@ window.DATOS_EJEMPLO = {"proyectos":[
           <v-btn v-if="cr.modo === 'borrador'" size="small" color="primary" rounded="pill" prepend-icon="mdi-flag-checkered" @click="abrirLB">Establecer línea base</v-btn>
           <template v-else-if="cr.modo === 'vigente'"><v-btn size="small" color="primary" rounded="pill" prepend-icon="mdi-file-edit-outline" :disabled="!!pend" @click="proponer">Proponer cambio</v-btn><span v-if="pend" class="pa-nota">Hay una solicitud esperando aprobación ({{ pend.id }}). <a href="#" @click.prevent="S.dlgSol.abierto = true">Revisar solicitud</a></span></template>
           <template v-else><v-btn size="small" color="primary" rounded="pill" prepend-icon="mdi-send" @click="S.dlgSol.abierto = true">Enviar solicitud de cambio</v-btn><v-btn size="small" color="error" variant="text" rounded="pill" @click="descartar">Descartar propuesta</v-btn></template>
+          <v-menu :close-on-content-click="false" location="bottom start"><template v-slot:activator="{ props }"><v-btn v-bind="props" size="small" rounded="pill" variant="text" color="primary" prepend-icon="mdi-palette-outline" title="Colores de la fila elegida, como en Microsoft Project">Colores</v-btn></template>
+            <div class="paleta">
+              <template v-if="filaColor"><div class="pal-fila">Fila elegida: <b>{{ filaColor.nombre || 'Sin nombre' }}</b></div>
+                <div v-for="g in GRUPOS_COLOR" :key="g.k" class="pal-g"><div class="pal-t">{{ g.t }}</div><div class="pal-c"><span v-for="c in g.colores" :key="c.v || 'x'" :class="{ on: (filaColor[g.k] || '') === c.v, nada: !c.v }" :style="{ background: c.m || c.v || '#fff' }" :title="c.n" @click="ponerColor(g.k, c.v)"><v-icon v-if="!c.v" size="14">mdi-close</v-icon></span></div></div>
+                <div class="pal-pie"><a @click="ponerColor(null)">Quitar todos los colores de esta fila</a></div></template>
+              <div v-else class="pa-nota" style="padding:4px 2px">Haz clic en una fila del cronograma para elegirla y luego escoge sus colores.</div>
+            </div>
+          </v-menu>
           <v-spacer></v-spacer>
 
           <v-btn-toggle v-model="S.escala" mandatory density="compact" color="primary" variant="outlined" divided><v-btn value="dias">Días</v-btn><v-btn value="semanas">Semanas</v-btn><v-btn value="meses">Meses</v-btn></v-btn-toggle>
@@ -10935,7 +10971,7 @@ window.DATOS_EJEMPLO = {"proyectos":[
           <div class="sch">
             <div class="sch-izq" ref="izq" :style="{ width: S.anchoTabla + 'px' }" @scroll="sync('izq')" @keydown.enter.capture="bajar">
               <div class="t-fila t-cab" :style="cols"><span class="c-n">#</span><span class="c-nom"><span class="nom-res" title="Arrastra para ensanchar o angostar la columna" @mousedown.stop.prevent="arrastrarNom"></span><span class="g-exp"><v-icon size="16" class="clic" title="Expandir todo" @click="todos(true)">mdi-chevron-down</v-icon><v-icon size="16" class="clic" title="Contraer todo" @click="todos(false)">mdi-chevron-up</v-icon></span>Scope / Activity</span><span class="c-d r" title="Duración en días calendario">Duration</span><span class="c-f" title="Fecha de inicio">Start</span><span class="c-f2" title="Fecha de fin">Finish</span><span class="c-p" title="De qué actividades depende: número de fila, tipo y días, como en Microsoft Project">Predecessors<v-icon size="15" color="primary" class="clic" style="margin-left:3px" title="Cómo funcionan las dependencias" @click="S.dlgDep = true">mdi-help-circle-outline</v-icon></span><span class="c-av r" title="Avance acumulado de la actividad. En los scopes se calcula con sus actividades, según lo que dura cada una">% Complete</span><span class="c-b r" title="Presupuesto asignado">Budget</span><span class="c-ac r" title="Compras repartidas (pestaña Purchases) más mano de obra directa repartida a los scopes">Actual Cost</span></div>
-              <div v-for="f in filas" :key="f.t.id" class="t-fila" :style="cols" :class="{ fase: f.t.fase, grupo: f.t.grupo, sel: S.selTarea === f.t.id, cambiado: f.cambiado, nuevo: f.nuevo }" @click="seleccionar(f)">
+              <div v-for="f in filas" :key="f.t.id" class="t-fila" :style="[cols, f.t.colorFondo ? { background: f.t.colorFondo } : null, f.t.colorTexto ? { color: f.t.colorTexto } : null]" :class="{ pintada: f.t.colorFondo, fase: f.t.fase, grupo: f.t.grupo, sel: S.selTarea === f.t.id, cambiado: f.cambiado, nuevo: f.nuevo }" @click="seleccionar(f)">
                 <span class="c-n">{{ f.n }}</span>
                 <span class="c-nom" :class="{ hijo: !f.t.fase && f.t.nivel }" :style="{ paddingLeft: (f.t.fase ? 2 : f.t.nivel ? (f.t.grupo ? 34 : 38) + (f.t.nivel - 1) * 28 : 6) + 'px', '--sang': (14 + Math.max(0, (f.t.nivel || 1) - 1) * 28) + 'px' }" :title="f.t.nombre">
                   <v-icon v-if="f.sum" size="17" class="clic" @click.stop="toggle(f)">{{ f.abierto ? 'mdi-chevron-down' : 'mdi-chevron-right' }}</v-icon>
@@ -10977,7 +11013,7 @@ window.DATOS_EJEMPLO = {"proyectos":[
                     <div v-if="f.ref" class="g-ref" :style="{ left: x(f.ref.inicio) + 'px', width: Math.max(3, x(f.ref.fin) + ESCALA_PX[S.escala] - x(f.ref.inicio)) + 'px', top: (k * H_FILA + 27) + 'px' }" :title="'Línea base versión ' + base.version + ': ' + fecha(f.ref.inicio) + ' → ' + fecha(f.ref.fin)"></div>
                     <template v-if="f.inicio && f.fin">
                       <div v-if="!f.sum && f.t.duracion === 0" class="g-hito" :style="{ left: (x(f.inicio) + ESCALA_PX[S.escala] / 2 - 7) + 'px', top: (k * H_FILA + 10) + 'px' }" :title="f.t.nombre + ': ' + fecha(f.inicio)"></div>
-                      <div v-else class="g-bar" :class="f.t.fase ? 'scope' : f.t.grupo ? 'scope grupo' : 'paquete'" :style="barra(f.inicio, f.fin, k)" :title="f.t.nombre + ': ' + fecha(f.inicio) + ' → ' + fecha(f.fin) + ' · avance ' + pct(f.avance, 0)" @click="seleccionar(f)"><i :style="{ width: Math.min(avVista(f), 1) * 100 + '%' }"></i><em v-if="!f.t.fase && S.escala !== 'meses' && avVista(f)">{{ pct(avVista(f), 0) }}</em><b v-if="!f.t.fase && S.modoAv" class="g-tir" :class="{ on: S.arrastreAv && S.arrastreAv.id === f.t.id }" :style="{ left: Math.min(avVista(f), 1) * 100 + '%' }" title="Arrastra para reportar el avance" @mousedown.stop.prevent="arrastrarAv($event, f)" @click.stop></b></div>
+                      <div v-else class="g-bar" :class="f.t.fase ? 'scope' : f.t.grupo ? 'scope grupo' : 'paquete'" :style="[barra(f.inicio, f.fin, k), colorBarra(f.t)]" :title="f.t.nombre + ': ' + fecha(f.inicio) + ' → ' + fecha(f.fin) + ' · avance ' + pct(f.avance, 0)" @click="seleccionar(f)"><i :style="{ width: Math.min(avVista(f), 1) * 100 + '%' }"></i><em v-if="!f.t.fase && S.escala !== 'meses' && avVista(f)">{{ pct(avVista(f), 0) }}</em><b v-if="!f.t.fase && S.modoAv" class="g-tir" :class="{ on: S.arrastreAv && S.arrastreAv.id === f.t.id }" :style="{ left: Math.min(avVista(f), 1) * 100 + '%' }" title="Arrastra para reportar el avance" @mousedown.stop.prevent="arrastrarAv($event, f)" @click.stop></b></div>
                     </template>
                   </div>
                   <svg class="g-flechas" :width="ancho" :height="filas.length * H_FILA"><defs><marker id="punta" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#78909c"></path></marker></defs><path v-for="a in flechas" :key="a.k" :d="a.d" fill="none" stroke="#78909c" stroke-width="1.2" marker-end="url(#punta)"></path></svg>
