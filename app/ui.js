@@ -2193,7 +2193,7 @@
       <div v-else class="cot-sel pa-nota">Selecciona un <b>scope</b> en la tabla para {{ ed ? 'asignarle presupuesto de la cotización' : 'ver de dónde sale su presupuesto' }}, o una actividad para ver o repartir su parte del scope.</div>
       <template v-if="detalle.length && !puede">
         <div class="ct-tit">Detalle del presupuesto de la cotización</div>
-        <div v-if="nMarcadas" class="ct-lote"><b>{{ nMarcadas }} {{ nMarcadas === 1 ? 'línea seleccionada' : 'líneas seleccionadas' }}</b><span class="asg"><input class="pct-in mini" type="text" inputmode="decimal" v-model="lote.pct" placeholder="%" @keydown.enter="aplicarMarcadas"><span>%</span></span><v-btn size="small" color="primary" variant="flat" @click="aplicarMarcadas">Aplicar</v-btn><v-btn size="small" variant="text" @click="limpiarMarcadas">Quitar selección</v-btn></div>
+        <div v-if="paquete && ed" class="ct-lote" :class="{ vacio: !nMarcadas }"><b v-if="nMarcadas">{{ nMarcadas }} {{ nMarcadas === 1 ? 'línea seleccionada' : 'líneas seleccionadas' }}</b><span v-else class="pa-nota">Marca las líneas con el cuadrito y escribe el % aquí o en cualquiera de ellas</span><span class="asg"><input class="pct-in mini" type="text" inputmode="decimal" v-model="lote.pct" placeholder="%" :disabled="!nMarcadas" @keydown.enter="aplicarMarcadas"><span>%</span></span><v-btn size="small" color="primary" variant="flat" :disabled="!nMarcadas" @click="aplicarMarcadas">Aplicar</v-btn><v-btn v-if="nMarcadas" size="small" variant="text" @click="limpiarMarcadas">Quitar selección</v-btn></div>
         <div class="ct-wrap"><table class="ct">
           <thead><tr><th>Concepto de la cotización</th><th class="r">Valor</th><th class="r">{{ paquete ? 'Disponible' : '% del scope' }}</th><th v-if="paquete" class="r">Asignar %</th></tr></thead>
           <tbody>
@@ -2210,7 +2210,7 @@
       <template v-else>
       <div class="ct-tit">Detalle del presupuesto de la cotización</div>
       <div v-if="ed && sel && asig('total')" class="ct-aviso">Este scope tiene un % global del proyecto. Para asignar por scope o por concepto, quita primero ese porcentaje.</div>
-      <div v-if="nMarcadas" class="ct-lote"><b>{{ nMarcadas }} {{ nMarcadas === 1 ? 'línea seleccionada' : 'líneas seleccionadas' }}</b><span class="asg"><input class="pct-in mini" type="text" inputmode="decimal" v-model="lote.pct" placeholder="%" @keydown.enter="aplicarMarcadas"><span>%</span></span><v-btn size="small" color="primary" variant="flat" @click="aplicarMarcadas">Aplicar</v-btn><v-btn size="small" variant="text" @click="limpiarMarcadas">Quitar selección</v-btn></div>
+      <div v-if="puede && !asig(\x27total\x27)" class="ct-lote" :class="{ vacio: !nMarcadas }"><b v-if="nMarcadas">{{ nMarcadas }} {{ nMarcadas === 1 ? 'línea seleccionada' : 'líneas seleccionadas' }}</b><span v-else class="pa-nota">Marca las líneas con el cuadrito y escribe el % aquí o en cualquiera de ellas</span><span class="asg"><input class="pct-in mini" type="text" inputmode="decimal" v-model="lote.pct" placeholder="%" :disabled="!nMarcadas" @keydown.enter="aplicarMarcadas"><span>%</span></span><v-btn size="small" color="primary" variant="flat" :disabled="!nMarcadas" @click="aplicarMarcadas">Aplicar</v-btn><v-btn v-if="nMarcadas" size="small" variant="text" @click="limpiarMarcadas">Quitar selección</v-btn></div>
       <div class="ct-wrap"><table class="ct">
         <thead><tr><th>Scope de la cotización</th><th class="r">% asignado</th><th class="r">Asignar %</th><th class="r">Equivale a</th></tr></thead>
         <tbody>

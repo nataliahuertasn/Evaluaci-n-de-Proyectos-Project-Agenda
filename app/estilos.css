@@ -499,3 +499,6 @@ table.ct .ct-chk { width: 15px; height: 15px; margin: 0 6px 0 0; flex: none; cur
 .t-fila .c-nom.hijo::before { left: var(--sang, 14px); }
 .t-fila.grupo { background: #fafbfd; }
 .g-bar.grupo { opacity: .8; }
+/* la franja para poner el mismo % a varias líneas queda fija arriba al bajar por la cotización */
+.ct-lote { position: sticky; top: -10px; z-index: 5; min-height: 40px; box-shadow: 0 2px 4px rgba(0,0,0,.08); }
+.ct-lote.vacio { background: #f5f8fc; }
