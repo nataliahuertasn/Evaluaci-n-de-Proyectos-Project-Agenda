@@ -10739,6 +10739,7 @@ window.DATOS_EJEMPLO = {"proyectos":[
       /* detalle del Actual Cost: de qué compras y de qué mano de obra viene */
       const pctT = v => String(Math.round(v * 10) / 10).replace('.', ',') + ' %';
       const detalleAC = f => {
+        if (f.t.grupo) return f.ac ? 'Suma del costo de las actividades del grupo: ' + dinero(f.ac) : 'Sin costos todavía';
         const k = f.t.fase ? 'S:' + f.t.id : f.t.id, l = [];
         for (const o of costoCompras.value.origen.get(k) || []) l.push('Compra ' + o.id + ' · ' + pctT(o.pct) + ': ' + dinero(o.valor));
         for (const o of modMap.value.origen.get(k) || []) l.push('Mano de obra ' + o.area + ' (' + nombrePeriodo(o.periodo) + ') · ' + pctT(o.pct) + ': ' + dinero(o.valor));
@@ -10748,7 +10749,7 @@ window.DATOS_EJEMPLO = {"proyectos":[
       };
       const irMOD = f => { if (!modDe(S.pid).length) { avisar('Este proyecto todavía no tiene reportes de mano de obra.'); return; } S.modFoco = f.t.fase ? null : f.t.id; S.sub = 'mod'; };
       /* total del proyecto: scopes más actividades sueltas; cada costo se cuenta una sola vez */
-      const acTotal = computed(() => { const e = est.value; if (!e) return 0; const pad = fz.value.padre; return e.tareas.reduce((a, t) => a + (t.fase ? (costoCompras.value.get('S:' + t.id) || 0) + (modMap.value.get('S:' + t.id) || 0) : pad.get(t.id) ? 0 : costoCompras.value.get(t.id) || 0), 0); });
+      const acTotal = computed(() => { const e = est.value; if (!e) return 0; const pad = fz.value.padre; return e.tareas.reduce((a, t) => a + (t.fase ? (costoCompras.value.get('S:' + t.id) || 0) + (modMap.value.get('S:' + t.id) || 0) : pad.get(t.id) || t.grupo ? 0 : (costoCompras.value.get(t.id) || 0) + (modMap.value.get(t.id) || 0)), 0); });
       const descargarPDF = conValores => cronogramaPDF({ e: est.value, prog: prog.value, fz: fz.value, avance: avanceDe, costo: k => (costoCompras.value.get(k) || 0) + (modMap.value.get(k) || 0), proyecto: r.value && r.value.proyecto, aprobado: catCot.value ? catCot.value.total : 0, conValores });
       const cambiarCalendario = () => { const e = est.value; if (!e) return; const lab = e.calendario === 'laborable'; confirmar('Calendario del cronograma', lab ? 'Las duraciones pasan a contar todos los días, incluidos sábados y domingos. Las fechas se recalculan.' : 'Las duraciones pasan a contar solo días laborables (lunes a viernes), como en Microsoft Project. Las fechas se recalculan.', () => { e.calendario = lab ? 'calendario' : 'laborable'; }); };
       const filas = computed(() => {
@@ -10764,7 +10765,7 @@ window.DATOS_EJEMPLO = {"proyectos":[
           if (t.grupo) { const hs = (fz.value.grupos.get(t.id) || []).map(h => byId.get(h)), dd = hs.filter(h => Number(h.duracion) > 0), sd = dd.reduce((a, h) => a + Number(h.duracion), 0); nHijos = hs.length; avance = sd ? dd.reduce((a, h) => a + Number(h.duracion) * avanceDe(h.id), 0) / sd : 0; }
           if (t.fase) { const hs = (fz.value.hijos.get(t.id) || []).map(h => byId.get(h)); nHijos = hs.length; const dist = hs.reduce((a, h) => a + (Number(h.presupuesto) || 0), 0); porRepartir = presupuesto - dist; { const dd = hs.filter(h => Number(h.duracion) > 0), sd = dd.reduce((a, h) => a + Number(h.duracion), 0); avance = sd ? dd.reduce((a, h) => a + Number(h.duracion) * avanceDe(h.id), 0) / sd : 0; } }
           const o = refProg.value.get(t.id), oT = refTareas.value.get(t.id);
-          out.push({ t, n: i + 1, inicio: p.inicio, fin: p.fin, ciclo: p.ciclo, presupuesto, avance, nHijos, abierto: S.ganttAbiertos[t.id] !== false, ac: (costoCompras.value.get(t.fase ? 'S:' + t.id : t.id) || 0) + (modMap.value.get(t.fase ? 'S:' + t.id : t.id) || 0), acMod: modMap.value.get(t.fase ? 'S:' + t.id : t.id) || 0,
+          out.push({ t, n: i + 1, inicio: p.inicio, fin: p.fin, ciclo: p.ciclo, presupuesto, avance, nHijos, abierto: S.ganttAbiertos[t.id] !== false, ac: t.grupo ? (fz.value.grupos.get(t.id) || []).reduce((a, h) => a + (costoCompras.value.get(h) || 0) + (modMap.value.get(h) || 0), 0) : (costoCompras.value.get(t.fase ? 'S:' + t.id : t.id) || 0) + (modMap.value.get(t.fase ? 'S:' + t.id : t.id) || 0), acMod: modMap.value.get(t.fase ? 'S:' + t.id : t.id) || 0,
             ref: o && o.inicio ? o : null, lbFin: (lbProg.value.get(t.id) || {}).fin || null, nuevo: !!base.value && !oT, cambiado: !!oT && (() => { const a = fotoTarea(base.value.estructura, oT), b = fotoTarea(e, t); return Object.keys(CAMPO_AJUSTE).some(k => String(a[k] ?? '') !== String(b[k] ?? '')); })(),
             porRepartir, enPaquete: !t.fase && !t.grupo && !!padre, sum: !!(t.fase || t.grupo), repartoTxt: Cr.textoReparto(t.reparto),
             predTxt: Cr.textoPredecesoras(e, t.predecesoras), origen: !t.fase && padre ? (t.reparto ? (t.reparto.tipo === 'conceptos' ? 'Por concepto del desglose del scope' : t.reparto.tipo === 'pct' ? Cr.textoReparto(t.reparto) + ' del scope' : 'Valor fijo del scope') : 'Sin parte del scope') : (t.asignaciones || []).map(a => Cr.textoAsignacion(catCot.value, a) + ': ' + dinero(Cr.valorAsignacion(catCot.value, a))).join('\n') });
