@@ -293,8 +293,8 @@
 
   const vigente = cr => (cr && cr.lineas_base.length ? cr.lineas_base[cr.lineas_base.length - 1] : null);
   const version = (cr, n) => (cr ? cr.lineas_base.find(l => l.version === n) || null : null);
-  const visible = cr => (!cr ? null : cr.modo === 'vigente' ? vigente(cr).estructura : cr.trabajo);
-  const editable = cr => !!cr && (cr.modo === 'borrador' || cr.modo === 'propuesta');
+  const visible = cr => (!cr ? null : cr.modo === 'vigente' ? cr.trabajo || vigente(cr).estructura : cr.trabajo);
+  const editable = cr => !!cr && (cr.modo === 'borrador' || cr.modo === 'propuesta' || (cr.modo === 'vigente' && !!cr.trabajo));
   const pendiente = cr => (cr ? cr.solicitudes.find(s => s.estado === 'pendiente') || null : null);
 
   /* Revisa que la estructura sirva como línea base. cat = catálogo de la cotización (opcional) */
@@ -334,15 +334,17 @@
     const v = validar(cr.trabajo, cat);
     if (!v.ok) throw new Error(v.errores[0]);
     cr.lineas_base.push({ version: 1, fecha: fecha || aTexto(Date.now()), aprobado_por: quien || '', motivo: 'Línea base inicial', solicitud_id: null, estructura: copia(cr.trabajo) });
-    cr.trabajo = null; cr.modo = 'vigente';
+    cr.modo = 'vigente';   /* como en Microsoft Project: la línea base queda guardada y el cronograma se sigue ajustando */
     return cr;
   }
+  /* Cronogramas guardados antes de este cambio: si ya tienen línea base y no tienen copia de trabajo, se crea una igual a la línea base */
+  function asegurarTrabajo(cr) { if (cr && cr.modo === 'vigente' && !cr.trabajo && cr.lineas_base.length) cr.trabajo = copia(vigente(cr).estructura); return cr; }
   function iniciarPropuesta(cr) {
     if (pendiente(cr)) throw new Error('Ya hay una solicitud de cambio esperando aprobación.');
-    cr.trabajo = copia(vigente(cr).estructura); cr.modo = 'propuesta';
+    asegurarTrabajo(cr); cr.antes = copia(cr.trabajo); cr.modo = 'propuesta';
     return cr;
   }
-  function descartarPropuesta(cr) { cr.trabajo = null; cr.modo = 'vigente'; return cr; }
+  function descartarPropuesta(cr) { cr.trabajo = cr.antes || null; delete cr.antes; cr.modo = 'vigente'; asegurarTrabajo(cr); return cr; }
 
   const CAMPOS = [['nombre', 'Nombre'], ['responsable', 'Responsable'], ['scope', 'Scope'], ['inicio', 'Fecha de inicio'], ['fin', 'Fecha de fin'], ['duracion', 'Duración (días)'], ['predecesoras', 'Predecesoras'], ['presupuesto', 'Presupuesto (pesos)'], ['origen', 'Origen del presupuesto']];
   /* Compara dos estructuras y devuelve la lista de cambios: qué elemento, qué campo, valor original y valor propuesto */
@@ -382,7 +384,7 @@
     if (!cambios.length) throw new Error('La propuesta no cambia nada frente a la línea base vigente.');
     const v = validar(cr.trabajo, cat); if (!v.ok) throw new Error(v.errores[0]);
     const s = { id: 'SC-' + String(cr.solicitudes.length + 1).padStart(3, '0'), fecha: fecha || aTexto(Date.now()), solicitante: solicitante || '', motivo: motivo.trim(), estado: 'pendiente', base_version: base.version, cambios, estructura: copia(cr.trabajo) };
-    cr.solicitudes.push(s); cr.trabajo = null; cr.modo = 'vigente';
+    cr.solicitudes.push(s); cr.trabajo = cr.antes || null; delete cr.antes; cr.modo = 'vigente'; asegurarTrabajo(cr);
     return s;
   }
   function decidir(cr, id, aprobar, { quien, comentario, fecha }) {
@@ -392,7 +394,7 @@
     if (aprobar) {
       const n = vigente(cr).version + 1;
       cr.lineas_base.push({ version: n, fecha: s.fecha_decision, aprobado_por: s.decidido_por, motivo: s.motivo, solicitud_id: s.id, estructura: copia(s.estructura) });
-      s.version_resultante = n;
+      s.version_resultante = n; cr.trabajo = copia(s.estructura);
     }
     return s;
   }
@@ -607,7 +609,7 @@
     return cr;
   }
 
-  global.Cronograma = { DIA, dia, aTexto, sumarDias, duracion, esLaborable, sumarLaborables, duracionLaborable, sumarSegun, duracionSegun, cronogramaWashington, comprasDemoWashington, nuevoId, copia, NOMBRE_SECCION, SUELTOS, scopesCotizacion, partidasCotizacion, catalogo, partidasDeScope, costoCompras, valorAsignacion, textoAsignacion, consumo, balance, recalcular, receptores, valorReparto, textoReparto, leerReparto, repartos, asignadoCotizacion,
+  global.Cronograma = { asegurarTrabajo, DIA, dia, aTexto, sumarDias, duracion, esLaborable, sumarLaborables, duracionLaborable, sumarSegun, duracionSegun, cronogramaWashington, comprasDemoWashington, nuevoId, copia, NOMBRE_SECCION, SUELTOS, scopesCotizacion, partidasCotizacion, catalogo, partidasDeScope, costoCompras, valorAsignacion, textoAsignacion, consumo, balance, recalcular, receptores, valorReparto, textoReparto, leerReparto, repartos, asignadoCotizacion,
     nuevaTarea, nuevo, esModelo2, fases, programar, paquetes, desdeCotizacion, totales, leerPredecesoras, textoPredecesoras, vigente, version, visible, editable, pendiente, validar,
     establecerLineaBase, iniciarPropuesta, descartarPropuesta, diferencias, enviarSolicitud, decidir, NOMBRE_TIPO, reportesDe, estadoEn, realesEn, agregarReporte, borrarReporte, recalcularAcumulados,
     fraccionPlan, evaluar, curva, cierresDeMes, aplicarAEvaluacion, ejemplo, semaforo };
