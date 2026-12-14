@@ -162,9 +162,34 @@
   watch(() => S.crono, () => { try { localStorage.setItem(CLAVE_CRONO, JSON.stringify(S.crono)); } catch (e) { /* sin acceso */ } }, { deep: true });
 
   /* Si el proyecto tiene línea base, los indicadores de Valor Ganado salen del cronograma; si no, de los milestones */
+  /* Estadísticas usa el mismo reparto de compras que el Actual Cost del cronograma (pestaña Purchases).
+     Cada scope del cronograma pasa su % al scope de la cotización del que sale su presupuesto. */
+  function repartoCrono(c, pid) {
+    const cr = S.crono[String(pid)]; if (!cr) return undefined;
+    const e = Cronograma.visible(cr); if (!e) return undefined;
+    const cat = Cronograma.catalogo(c, pid), destino = new Map();
+    for (const t of e.tareas.filter(x => x.fase)) {
+      const pesos = new Map();
+      for (const a of t.asignaciones || []) {
+        const sc = a.tipo === 'scope' ? cat.scope.get(a.ref) : null, pa = a.tipo === 'concepto' ? cat.partida.get(a.ref) : null;
+        const sg = sc ? sc.id : pa ? pa.scope : null, v = (Number(a.pct) || 0) / 100 * (sc ? sc.presupuesto : pa ? pa.valor : 0);
+        if (sg && v > 0) pesos.set(sg, (pesos.get(sg) || 0) + v);
+      }
+      const tot = [...pesos.values()].reduce((x, y) => x + y, 0);
+      destino.set(t.id, tot ? [...pesos].map(([sg, v]) => [sg === '__sueltos' ? Motor.SIN_SCOPE : sg, v / tot]) : []);
+    }
+    const out = {};
+    for (const [id, filas] of Object.entries(cr.compras || {})) {
+      const m = new Map();
+      for (const f of filas || []) for (const [sg, w] of destino.get(f.scope) || []) m.set(sg, (m.get(sg) || 0) + (Number(f.pct) || 0) * w);
+      out[String(id)] = [...m].map(([sg, pct]) => ({ sg, pct }));
+    }
+    return out;
+  }
   const evals = computed(() => {
-    const c = ctx.value, op = { prorrateo: prorrateoEf.value };
+    const c = ctx.value;
     return markRaw(Object.fromEntries((S.datos.proyectos || []).map(p => {
+      const op = { prorrateo: prorrateoEf.value, reparto: repartoCrono(c, p.id) };
       let r = Motor.evaluarProyecto(c, p.id, op);
       const cr = S.crono[String(p.id)];
       if (r && cr && cr.lineas_base && cr.lineas_base.length) r = Cronograma.aplicarAEvaluacion(r, Cronograma.evaluar(cr, Cronograma.vigente(cr).estructura, c.corte, c.cfg, [...r.compras, ...(S.comprasNuevas[String(p.id)] || [])], costoMOD(p.id, Cronograma.dia(c.corte), true)), cr);
@@ -204,6 +229,7 @@
   const claveFamilia = (codigo, texto) => codigo ? 'codigo:' + codigo : 'texto:' + Motor.norm(texto);
   function asignarFamilia(codigo, texto, fam) { const k = claveFamilia(codigo, texto); if (fam) S.asignFam[k] = fam; else delete S.asignFam[k]; }
   function asignarScope(compraId, valor) { if (valor === undefined) delete S.asignScope[compraId]; else S.asignScope[compraId] = valor; }
+  const irReparto = c => { S.irCompra = String(c.id); S.tab = 'purchases'; };
   const abrirProyecto = id => { S.pid = String(id); S.vista = 'detalle'; S.tab = 'evaluation'; S.sub = 'cronograma'; S.abiertos = {}; S.versionComp = null; S.fechaEval = null; S.segAbierto = null; S.panelCot = false; window.scrollTo(0, 0); };
   const irA = destino => { S.sub = DESTINO[destino] || 'calidad'; window.scrollTo(0, 0); };
 
@@ -279,7 +305,7 @@
   const Est = { props: ['e'], template: `<span class="est" :class="e">{{ e }}</span>` };
   const Org = {
     props: ['o'],
-    computed: { t() { return { sugerida: 'sugerido', manual: 'manual', dato: 'sistema', regla: 'regla', sin: 'pendiente', no_reconocido: 'no reconocido', estimada: 'estimada', notas: 'de notas' }[this.o] || this.o; } },
+    computed: { t() { return { sugerida: 'sugerido', manual: 'manual', dato: 'sistema', regla: 'regla', sin: 'pendiente', no_reconocido: 'no reconocido', cronograma: 'repartida en el cronograma', parcial: 'repartida en parte', sin_repartir: 'sin repartir', estimada: 'estimada', notas: 'de notas' }[this.o] || this.o; } },
     template: `<span class="org" :class="o">{{ t }}</span>`
   };
   const Banner = {
@@ -669,7 +695,7 @@
   /* ---------------- Pestaña PURCHASES: cada compra se reparte por % entre scopes y actividades del cronograma ---------------- */
   const PestanaCompras = {
     setup() {
-      const st = reactive({ id: null, nuevo: false, ver: true });
+      const st = reactive({ id: S.irCompra || null, nuevo: false, ver: true }); S.irCompra = null;
       const p1 = v => String(Math.round((Number(v) || 0) * 10) / 10).replace('.', ',') + ' %';
       const lista = computed(() => comprasDe(S.pid).slice().sort((a, b) => String(b.fecha_solicitud).localeCompare(String(a.fecha_solicitud)) || String(b.id).localeCompare(String(a.id))));
       const compra = computed(() => lista.value.find(c => String(c.id) === String(st.id)) || null);
@@ -1101,7 +1127,9 @@
       const confirmar = c => asignarScope(c.id, c.scope.id || 'GLOBAL');
       const familias = c => [...new Set(c.lineas.map(l => l.familia || null))];
       const abrir = c => { S.dialogo = { abierto: true, tipo: 'compra', id: c.id }; };
-      return { r, opcionesScope, lista, pagina, valorScope, confirmar, familias, abrir };
+      const nombreSG = id => { const s = (S.datos.scope_groups || []).find(x => x.id === id); return s ? s.nombre : id === Motor.SIN_SCOPE ? 'Ítems sin scope group' : id; };
+      const textoReparto = c => c.reparto.map(p => nombreSG(p.sg) + ' ' + String(Math.round(p.pct * 10) / 10).replace('.', ',') + ' %').join(' · ');
+      return { r, opcionesScope, lista, pagina, valorScope, confirmar, familias, abrir, textoReparto, irReparto };
     },
     template: `<div>
       <banner v-for="a in r.alertas.filter(a => a.destino === 'COMPRAS')" :key="a.tipo" :a="a"></banner>
@@ -1121,7 +1149,9 @@
           <td style="max-width:260px">{{ c.lineas.map(l => l.item + ' (' + num(l.cantidad, l.unidad === 'kg' ? 1 : 0) + ')').join(' · ') }}</td>
           <td class="r">{{ num(c.total) }}</td><td>{{ fecha(c.fecha_solicitud) }}</td><td class="c"><est :e="c.estado"></est></td>
           <td style="max-width:220px" class="pa-nota">{{ c.notas || '—' }}</td>
-          <td style="min-width:250px"><div class="d-flex align-center ga-1">
+          <td v-if="c.reparto" style="min-width:250px"><div class="reparto-txt">{{ c.reparto.length ? textoReparto(c) : 'Global (sin repartir)' }}</div>
+            <div class="d-flex align-center ga-1"><org :o="c.scope.origen"></org><a v-if="c.scope.origen !== 'cronograma'" href="#" class="pa-nota" @click.prevent="irReparto(c)">Repartir en Purchases</a></div></td>
+          <td v-else style="min-width:250px"><div class="d-flex align-center ga-1">
             <v-select :model-value="valorScope(c)" @update:model-value="v => asignarScope(c.id, v)" :items="opcionesScope" density="compact" hide-details variant="underlined" style="min-width:190px"></v-select>
             <v-btn v-if="c.scope.origen === 'sugerida'" icon size="x-small" color="primary" variant="tonal" title="Confirmar el scope sugerido" @click="confirmar(c)"><v-icon>mdi-check</v-icon></v-btn></div>
             <org :o="c.scope.origen"></org></td>
@@ -1131,7 +1161,7 @@
         </tr><tr v-if="!pagina.length"><td colspan="11" class="pa-nota">No hay compras con esos filtros.</td></tr></tbody></table>
         <div class="pa-pag"><span>Rows per page: {{ S.porPagina }}</span><span>{{ lista.length ? (S.pagina - 1) * S.porPagina + 1 : 0 }}-{{ Math.min(S.pagina * S.porPagina, lista.length) }} of {{ lista.length }}</span>
           <v-btn icon variant="text" size="small" :disabled="S.pagina === 1" @click="S.pagina--"><v-icon>mdi-chevron-left</v-icon></v-btn><v-btn icon variant="text" size="small" :disabled="S.pagina * S.porPagina >= lista.length" @click="S.pagina++"><v-icon>mdi-chevron-right</v-icon></v-btn></div></div>
-      <p class="pa-nota" style="margin-top:10px">El scope se sugiere leyendo "Scope: …" en las notas. Confírmalo con ✓ o cámbialo en la lista. Las compras siempre se registran en COP; la TRM solo se muestra como referencia.</p>
+      <p class="pa-nota" style="margin-top:10px">{{ r.compras.some(c => c.reparto) ? 'El scope de cada compra sale del reparto por % que se hace en la pestaña Purchases, el mismo que usa el Actual Cost del cronograma.' : 'El scope se sugiere leyendo "Scope: …" en las notas. Confírmalo con ✓ o cámbialo en la lista.' }} Las compras siempre se registran en COP; la TRM solo se muestra como referencia.</p>
     </div>`
   };
 
@@ -1176,7 +1206,8 @@
     setup() {
       const r = R;
       const sinGrupo = computed(() => (r.value.scopes.find(f => f.sinGrupo) || { items: [] }).items);
-      const sinScope = computed(() => r.value.compras.filter(c => !c.scope.id));
+      const conReparto = computed(() => r.value.compras.some(c => c.reparto));
+      const sinScope = computed(() => (conReparto.value ? r.value.compras.filter(c => c.reparto && c.scope.pct < 99.999) : r.value.compras.filter(c => !c.scope.id)));
       const sugeridas = computed(() => r.value.compras.filter(c => c.scope.origen === 'sugerida'));
       const sinFam = computed(() => { const f = r.value.familias.lista.find(x => x.id === 'sin'); if (!f) return []; const m = new Map();
         for (const l of f.lineasCot) { const k = 'texto:' + Motor.norm(l.nombre); if (!m.has(k)) m.set(k, { codigo: null, texto: l.nombre, origen: 'Cotización', valor: 0, n: 0 }); const x = m.get(k); x.valor += l.valor; x.n++; }
@@ -1188,7 +1219,7 @@
       const opcionesScope = computed(() => [{ title: 'Global (sin scope)', value: 'GLOBAL' }, ...(S.datos.scope_groups || []).filter(s => s.proyecto_id === r.value.proyecto.id).map(s => ({ title: s.nombre, value: s.id }))]);
       const familiasOp = computed(() => (datosEf.value.familias || []).map(f => ({ title: f.nombre, value: f.id })));
       const confirmarTodas = () => { for (const c of sugeridas.value) asignarScope(c.id, c.scope.id); avisar(sugeridas.value.length ? 'Scopes confirmados' : 'No había scopes por confirmar'); };
-      return { r, sinGrupo, sinScope, sugeridas, sinFam, facSinTrm, comSinTrm, viejos, opcionesScope, familiasOp, confirmarTodas };
+      return { r, conReparto, irReparto, sinGrupo, sinScope, sugeridas, sinFam, facSinTrm, comSinTrm, viejos, opcionesScope, familiasOp, confirmarTodas };
     },
     template: `<div>
       <div class="pa-fila" style="margin-bottom:16px">
@@ -1199,11 +1230,12 @@
       </div>
       <div class="pa-card" style="margin-bottom:14px" v-if="sugeridas.length"><div class="d-flex align-center"><h2 style="margin:0">Compras con scope sugerido ({{ sugeridas.length }}) <ayuda k="pendSugeridas"></ayuda></h2><v-spacer></v-spacer><v-btn color="primary" rounded="pill" prepend-icon="mdi-check-all" @click="confirmarTodas">Confirmar todas</v-btn></div>
         <p class="pa-nota">El scope se leyó de las notas. Revisa en la sub-pestaña COMPRAS si alguno no corresponde.</p></div>
-      <div class="pa-card" style="margin-bottom:14px" v-if="sinScope.length"><h2>Compras sin scope ({{ sinScope.length }}) <ayuda k="pendSinScope"></ayuda></h2>
-        <table class="pa-table"><thead><tr><th>ID</th><th>Items</th><th class="r">Total</th><th>Notes</th><th>Asignar scope</th></tr></thead><tbody>
+      <div class="pa-card" style="margin-bottom:14px" v-if="sinScope.length"><h2>{{ conReparto ? 'Compras sin repartir completas' : 'Compras sin scope' }} ({{ sinScope.length }}) <ayuda k="pendSinScope"></ayuda></h2>
+        <table class="pa-table"><thead><tr><th>ID</th><th>Items</th><th class="r">Total</th><th>Notes</th><th>{{ conReparto ? 'Repartido' : 'Asignar scope' }}</th></tr></thead><tbody>
           <tr v-for="c in sinScope" :key="c.id"><td>{{ c.id }}</td><td>{{ c.lineas.map(l => l.item).join(' · ') }}</td><td class="r">{{ num(c.total) }}</td><td class="pa-nota">{{ c.notas || '—' }}</td>
-            <td style="min-width:240px"><v-select :model-value="'GLOBAL'" @update:model-value="v => asignarScope(c.id, v)" :items="opcionesScope" density="compact" hide-details variant="underlined"></v-select></td></tr></tbody></table>
-        <p class="pa-nota">Las compras globales (por ejemplo, el aluminio de todo el proyecto) pueden quedarse como "Global": se analizan a nivel proyecto o con prorrateo.</p></div>
+            <td v-if="c.reparto" style="min-width:200px">{{ pct(c.scope.pct / 100, 0) }} · <a href="#" @click.prevent="irReparto(c)">Repartir en Purchases</a></td>
+            <td v-else style="min-width:240px"><v-select :model-value="'GLOBAL'" @update:model-value="v => asignarScope(c.id, v)" :items="opcionesScope" density="compact" hide-details variant="underlined"></v-select></td></tr></tbody></table>
+        <p class="pa-nota">{{ conReparto ? 'El scope de cada compra sale del reparto por % de la pestaña Purchases, el mismo que usa el Actual Cost del cronograma. Lo que falta por repartir queda como Global.' : 'Las compras globales (por ejemplo, el aluminio de todo el proyecto) pueden quedarse como "Global": se analizan a nivel proyecto o con prorrateo.' }}</p></div>
       <div class="pa-card" style="margin-bottom:14px" v-if="sinFam.length"><h2>Materiales sin familia ({{ sinFam.length }}) <ayuda k="pendSinFamilia"></ayuda></h2>
         <table class="pa-table"><thead><tr><th>Origen</th><th>Código</th><th>Material</th><th class="r">Líneas</th><th class="r">Valor</th><th>Asignar familia</th></tr></thead><tbody>
           <tr v-for="m in sinFam" :key="(m.codigo || '') + m.texto"><td>{{ m.origen }}</td><td>{{ m.codigo || '—' }}</td><td>{{ m.texto }}</td><td class="r">{{ m.n }}</td><td class="r">{{ num(m.valor) }}</td>
@@ -1730,6 +1762,8 @@
       };
       const irMOD = f => { if (!modDe(S.pid).length) { avisar('Este proyecto todavía no tiene reportes de mano de obra.'); return; } S.modFoco = f.t.fase ? null : f.t.id; S.sub = 'mod'; };
       /* total del proyecto: scopes más actividades sueltas; cada costo se cuenta una sola vez */
+      /* compras del proyecto que todavía no se reparten (o se reparten en parte) en la pestaña Purchases */
+      const sinRepartir = computed(() => { const d = leerDist(); let valor = 0, n = 0; for (const c of comprasDe(S.pid)) { const p = (d[String(c.id)] || []).reduce((a, f) => a + (Number(f.pct) || 0), 0); if (p < 99.999) { valor += c.total * (100 - p) / 100; n++; } } return { valor, n }; });
       const acTotal = computed(() => { const e = est.value; if (!e) return 0; const pad = fz.value.padre; return e.tareas.reduce((a, t) => a + (t.fase ? (costoCompras.value.get('S:' + t.id) || 0) + (modMap.value.get('S:' + t.id) || 0) : pad.get(t.id) || t.grupo ? 0 : (costoCompras.value.get(t.id) || 0) + (modMap.value.get(t.id) || 0)), 0); });
       const descargarPDF = conValores => cronogramaPDF({ e: est.value, prog: prog.value, fz: fz.value, avance: avanceDe, costo: k => (costoCompras.value.get(k) || 0) + (modMap.value.get(k) || 0), proyecto: r.value && r.value.proyecto, aprobado: catCot.value ? catCot.value.total : 0, conValores });
       const cambiarCalendario = () => { const e = est.value; if (!e) return; const lab = e.calendario === 'laborable'; confirmar('Calendario del cronograma', lab ? 'Las duraciones pasan a contar todos los días, incluidos sábados y domingos. Las fechas se recalculan.' : 'Las duraciones pasan a contar solo días laborables (lunes a viernes), como en Microsoft Project. Las fechas se recalculan.', () => { e.calendario = lab ? 'calendario' : 'laborable'; }); };
@@ -1949,7 +1983,7 @@
       const abrirLB = () => { S.dlgLB.abierto = true; S.dlgLB.quien = pm() + ' (Project Manager)'; };
       watch(() => est.value && JSON.stringify(est.value.tareas.map(t => [t.asignaciones, t.reparto, t.nivel, t.fase])), () => { if (ed.value) recalcular(); });
       const porRepartirTotal = computed(() => filas.value.filter(f => f.t.fase).reduce((a, f) => a + (f.presupuesto < 0 ? Math.min(0, f.porRepartir || 0) : Math.max(0, f.porRepartir || 0)), 0));   /* un scope deductivo (costo negativo) resta */
-      return { cr, r, est, ed, base, catCot, iniciarAv, cols, arrastrarNom, teclaSangria, bajar, setFin, fechaMes, GRUPOS_COLOR, filaColor, ponerColor, colorBarra, cancelarAv, confirmarAv, pendientesAv, setAvance, avanceRapido, arrastrarAv, avVista, descargarPDF, cambiarCalendario, detalleAC, irMOD, acTotal, origenCompras, izq, der, ESCALA_PX, arrastrarCot, filas, porRepartirTotal, setReparto, tot, bal, aprobado, cabecera, ancho, barra, x, lineas, flechas, H_FILA, agregar, setDur, setPred, sangrar, quitar, seleccionar, toggle, todos, sync, arrastrar, pend, proponer, descartar, crear, restablecer, borrarTodo, abrirLB, hoy };
+      return { cr, r, est, ed, base, catCot, iniciarAv, cols, arrastrarNom, teclaSangria, bajar, setFin, fechaMes, GRUPOS_COLOR, filaColor, ponerColor, colorBarra, cancelarAv, confirmarAv, pendientesAv, setAvance, avanceRapido, arrastrarAv, avVista, descargarPDF, cambiarCalendario, detalleAC, irMOD, acTotal, sinRepartir, origenCompras, izq, der, ESCALA_PX, arrastrarCot, filas, porRepartirTotal, setReparto, tot, bal, aprobado, cabecera, ancho, barra, x, lineas, flechas, H_FILA, agregar, setDur, setPred, sangrar, quitar, seleccionar, toggle, todos, sync, arrastrar, pend, proponer, descartar, crear, restablecer, borrarTodo, abrirLB, hoy };
     },
     mounted() { this.$nextTick(() => { const d = this.$refs.der; if (d) d.scrollLeft = Math.max(0, this.x(this.hoy()) - 200); }); },
     template: `<div>
@@ -1993,7 +2027,7 @@
           <div class="mini" :class="Math.abs(aprobado - tot.asignado) > 1 ? 'alerta' : 'bien'"><span>Por asignar</span><b>{{ Math.abs(aprobado - tot.asignado) > 1 ? dinero(aprobado - tot.asignado) : 'Todo asignado' }}</b><span v-if="bal && bal.excedidos.length" class="neg">{{ bal.excedidos.length }} conceptos asignados de más</span></div>
           <div class="mini" :class="tot.asignado <= 1 ? '' : porRepartirTotal > 1 ? 'alerta' : 'bien'"><span>Por repartir en actividades</span><b>{{ tot.asignado <= 1 ? 'Nada por repartir' : porRepartirTotal > 1 ? dinero(porRepartirTotal) : 'Todo repartido' }}</b><span v-if="tot.asignado <= 1">Primero asigna presupuesto a los scopes</span><span v-else-if="porRepartirTotal > 1">{{ pct(porRepartirTotal / tot.asignado, 1) }} de lo asignado a scopes</span></div>
           <div class="mini"><span>Duración</span><b>{{ fecha(tot.inicio) }} → {{ fecha(tot.fin) }}</b></div>
-          <div class="mini"><span>Actual Cost del proyecto</span><b>{{ dinero(acTotal) }}</b><span>Compras repartidas y mano de obra</span></div>
+          <div class="mini" :class="{ alerta: sinRepartir.valor > 1 }"><span>Actual Cost del proyecto</span><b>{{ dinero(acTotal) }}</b><span v-if="sinRepartir.valor > 1" title="Esas compras ya se hicieron pero todavía no se reparten entre las actividades en la pestaña Purchases; por eso no aparecen en ninguna fila">Falta repartir {{ dinero(sinRepartir.valor) }} de {{ sinRepartir.n }} {{ sinRepartir.n === 1 ? 'compra' : 'compras' }} · <a href="#" @click.prevent="S.tab = 'purchases'">Purchases</a></span><span v-else>Compras repartidas y mano de obra</span></div>
           <div class="mini"><span>Estructura</span><b>{{ tot.fases }} scopes · {{ tot.actividades }} actividades</b></div>
         </div>
         <div class="sch-wrap">

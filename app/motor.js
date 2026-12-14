@@ -121,14 +121,22 @@
     if (m) return { valor: aNumero(m[1], true), origen: 'notas' };
     return { valor: null, origen: c.moneda_original === 'USD' ? 'falta' : 'no_aplica' };
   }
-  function prepararCompras(ctx, pid) {
+  /* Si el proyecto tiene cronograma, el scope de cada compra sale del reparto por % hecho en la pestaña Purchases
+     (reparto = { compra_id: [{ sg, pct }] }), el mismo que alimenta el Actual Cost del cronograma. Lo que falta por repartir queda Global. */
+  function scopeDeReparto(partes) {
+    const dist = sum(partes, p => p.pct);
+    if (!(dist > 0.0001)) return { id: null, origen: 'sin_repartir', pct: 0 };
+    const mayor = partes.slice().sort((a, b) => b.pct - a.pct)[0];
+    return { id: mayor.sg, origen: dist >= 99.999 ? 'cronograma' : 'parcial', pct: dist, varios: partes.length > 1 };
+  }
+  function prepararCompras(ctx, pid, reparto) {
     return (ctx.idx.compras.get(pid) || []).map(c => {
       const lineas = (ctx.idx.lineas.get(c.id) || []).map(l => {
         const f = familiaDe(ctx, l.codigo, l.item, l.familia_id);
         const fam = f.id ? ctx.idx.familia.get(f.id) : null;
         return { ...l, subtotal: Number(l.subtotal_cop) || 0, familia: f.id, origenFamilia: f.origen, seccion: fam ? fam.seccion_referencia : 'sin_clasificar' };
       });
-      return { ...c, lineas, total: sum(lineas, l => l.subtotal), enStock: sum(lineas.filter(l => l.estado_material === 'en_stock'), l => l.subtotal), scope: scopeDeCompra(ctx, c), trmInfo: trmDeCompra(c) };
+      return { ...c, lineas, total: sum(lineas, l => l.subtotal), enStock: sum(lineas.filter(l => l.estado_material === 'en_stock'), l => l.subtotal), scope: reparto ? scopeDeReparto(reparto[String(c.id)] || []) : scopeDeCompra(ctx, c), reparto: reparto ? reparto[String(c.id)] || [] : null, trmInfo: trmDeCompra(c) };
     });
   }
 
@@ -205,12 +213,24 @@
     for (const c of cos) { const f = filas.get(c.scope_group_id); if (f) { f.coCosto += Number(c.costo_cop) || 0; f.coPrecio += Number(c.precio_venta) || 0; } }
 
     /* compras */
-    const compras = prepararCompras(ctx, pid);
+    const compras = prepararCompras(ctx, pid, op.reparto);
     /* "Comprable": secciones que se pagan con compras (por defecto materials, packing, transportation).
        Las líneas sin familia se cuentan como comprables porque casi siempre son material. */
     const comprable = s => s === 'sin_clasificar' || (cfg.secciones_compras || []).includes(s);
     let global = 0, globalStock = 0, globalComprable = 0; const comprasGlobales = [];
     for (const c of compras) {
+      if (c.reparto) {   /* reparto del cronograma: cada scope recibe su % de la compra; lo que no se ha repartido queda global */
+        const comp0 = sum(c.lineas.filter(l => comprable(l.seccion)), l => l.subtotal);
+        let resto = 1;
+        for (const p of c.reparto) {
+          const f = filas.get(p.sg), k = p.pct / 100; if (!f || !(k > 0)) continue;
+          resto -= k; if (!f.compras.includes(c)) f.compras.push(c);
+          f.acDirecto += c.total * k; f.acComprableDirecto = (f.acComprableDirecto || 0) + comp0 * k; f.enStock += c.enStock * k;
+          for (const l of c.lineas) f.seccionesReal[l.seccion] = (f.seccionesReal[l.seccion] || 0) + l.subtotal * k;
+        }
+        if (resto > 0.00001) { global += c.total * resto; globalComprable += comp0 * resto; globalStock += c.enStock * resto; comprasGlobales.push(c); }
+        continue;
+      }
       const f = c.scope.id && filas.get(c.scope.id);
       const comp = sum(c.lineas.filter(l => comprable(l.seccion)), l => l.subtotal);
       if (f) { f.compras.push(c); f.acDirecto += c.total; f.acComprableDirecto = (f.acComprableDirecto || 0) + comp; f.enStock += c.enStock; for (const l of c.lineas) f.seccionesReal[l.seccion] = (f.seccionesReal[l.seccion] || 0) + l.subtotal; }
@@ -328,7 +348,9 @@
     const sinGrupo = r.scopes.find(f => f.sinGrupo), nItems = sinGrupo ? sinGrupo.items.length : 0;
     add('items_sin_scope', nItems, hay(nItems, 'ítem de la cotización pendiente de asignar a un scope group.', 'ítems de la cotización pendientes de asignar a un scope group.'), 'SCOPES');
     const sinScope = r.compras.filter(c => !c.scope.id);
-    add('compras_sin_scope', sinScope.length, hay(sinScope.length, 'compra sin scope asignado.', 'compras sin scope asignado.'), 'COMPRAS');
+    const sinRepartir = r.compras.filter(c => c.reparto && c.scope.pct < 99.999);
+    if (r.compras.some(c => c.reparto)) add('compras_sin_scope', sinRepartir.length, hay(sinRepartir.length, 'compra sin repartir completa en la pestaña Purchases.', 'compras sin repartir completas en la pestaña Purchases.'), 'COMPRAS');
+    else add('compras_sin_scope', sinScope.length, hay(sinScope.length, 'compra sin scope asignado.', 'compras sin scope asignado.'), 'COMPRAS');
     const sugeridas = r.compras.filter(c => c.scope.origen === 'sugerida');
     add('scope_sugerido', sugeridas.length, hay(sugeridas.length, 'compra con scope leído de las notas, pendiente de confirmar.', 'compras con scope leído de las notas, pendientes de confirmar.'), 'COMPRAS');
     const sinFam = sum(r.familias.lista.filter(f => f.id === 'sin'), f => f.lineasCot.length + f.lineasCompra.length);
@@ -347,8 +369,8 @@
   /* ---------- calidad del dato ---------- */
   function calidad(ctx, r) {
     const valor = sum(r.compras, c => c.total);
-    const conScope = sum(r.compras.filter(c => c.scope.id), c => c.total);
-    const confirmadas = sum(r.compras.filter(c => c.scope.id && (c.scope.origen === 'dato' || c.scope.origen === 'manual')), c => c.total);
+    const conScope = sum(r.compras.filter(c => c.scope.id), c => c.total * (c.reparto ? Math.min(100, c.scope.pct) / 100 : 1));
+    const confirmadas = sum(r.compras.filter(c => c.scope.id && (c.scope.origen === 'dato' || c.scope.origen === 'manual' || c.scope.origen === 'cronograma' || c.scope.origen === 'parcial')), c => c.total * (c.reparto ? Math.min(100, c.scope.pct) / 100 : 1));
     const lineas = r.familias.lista.flatMap(f => [...f.lineasCot.map(l => ({ v: l.valor, ok: f.id !== 'sin' })), ...f.lineasCompra.map(l => ({ v: l.subtotal, ok: f.id !== 'sin' }))]);
     const vTot = sum(lineas, l => l.v), vOk = sum(lineas.filter(l => l.ok), l => l.v);
     const conMs = r.scopes.filter(f => f.diasSinActualizar != null);
