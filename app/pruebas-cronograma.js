@@ -112,7 +112,7 @@
   cr.trabajo.tareas[1].duracion = 30;
   ok('Editar la propuesta no cambia la línea base vigente', C.vigente(cr).estructura.tareas[1].duracion === 20);
   const dif = C.diferencias(C.vigente(cr).estructura, cr.trabajo);
-  ok('Detecta fin y duración cambiados con lo original y lo propuesto', dif.length === 1 && dif[0].campos.map(c => c.campo).join(',') === 'Fecha de fin,Duración (días)', dif[0].campos.map(c => `${c.campo}: ${c.antes} → ${c.despues}`).join(' · '));
+  ok('Anota solo la duración editada, no la fecha de fin que se movió por ella', dif.length === 1 && dif[0].campos.map(c => c.campo).join(',') === 'Duración (días)', dif[0].campos.map(c => `${c.campo}: ${c.antes} → ${c.despues}`).join(' · '));
   ok('Pide motivo', intenta(() => C.enviarSolicitud(cr, { solicitante: 'PM', motivo: ' ' })) !== null);
   const sol = C.enviarSolicitud(cr, { solicitante: 'PM', motivo: 'Demora del proveedor' });
   ok('No deja abrir otra propuesta con una pendiente', intenta(() => C.iniciarPropuesta(cr)) !== null);

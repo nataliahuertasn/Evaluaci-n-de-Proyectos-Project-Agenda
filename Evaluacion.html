@@ -8453,7 +8453,7 @@ window.DATOS_EJEMPLO = {"proyectos":[
   function paquetes(e) {
     if (!e || !e.tareas) return [];
     const prog = programar(e), { padre } = fases(e), byId = new Map(e.tareas.map(t => [t.id, t]));
-    return actividadesRaw(e).map(t => { const f = padre.get(t.id) ? byId.get(padre.get(t.id)) : null; const p = prog.get(t.id) || {}; return { ...t, inicio: p.inicio, fin: p.fin, ciclo: !!p.ciclo, scope_id: f ? f.id : '__sin', scope_nombre: f ? f.nombre : 'Sin scope' }; });
+    return actividadesRaw(e).map(t => { const f = padre.get(t.id) ? byId.get(padre.get(t.id)) : null; const p = prog.get(t.id) || {}; return { ...t, inicio_plan: (t.predecesoras || []).length ? null : t.inicio || null, inicio: p.inicio, fin: p.fin, ciclo: !!p.ciclo, scope_id: f ? f.id : '__sin', scope_nombre: f ? f.nombre : 'Sin scope' }; });
   }
   function totales(e) {
     const ps = paquetes(e);
@@ -8542,7 +8542,6 @@ window.DATOS_EJEMPLO = {"proyectos":[
       const o = fa.get(t.id);
       if (!o) { out.push({ tipo: 'agregado', elemento: 'Scope', nombre: t.nombre, campos: [{ campo: 'Nombre', antes: '—', despues: t.nombre, k: 'nombre' }, { campo: 'Presupuesto (pesos)', antes: '—', despues: Number(t.presupuesto) || 0, k: 'presupuesto' }, { campo: 'Origen del presupuesto', antes: '—', despues: origenPq(t), k: 'origen' }] }); continue; }
       const campos = [];
-      if (o.nombre !== t.nombre) campos.push({ campo: 'Nombre', antes: o.nombre, despues: t.nombre, k: 'nombre' });
       if (Number(o.presupuesto) !== Number(t.presupuesto)) campos.push({ campo: 'Presupuesto (pesos)', antes: Number(o.presupuesto) || 0, despues: Number(t.presupuesto) || 0, k: 'presupuesto' });
       if (origenPq(o) !== origenPq(t)) campos.push({ campo: 'Origen del presupuesto', antes: origenPq(o), despues: origenPq(t), k: 'origen' });
       if (campos.length) out.push({ tipo: 'modificado', elemento: 'Scope', nombre: t.nombre, campos });
@@ -8557,7 +8556,9 @@ window.DATOS_EJEMPLO = {"proyectos":[
     for (const p of pb.values()) {
       const o = pa.get(p.id);
       if (!o) { out.push({ tipo: 'agregado', elemento: 'Actividad', nombre: p.nombre, scope: p.scope_nombre, paquete_id: p.id, campos: CAMPOS.filter(c => c[0] !== 'scope').map(([k, t]) => ({ campo: t, antes: '—', despues: val(p, k, nb), k })) }); continue; }
-      const campos = CAMPOS.filter(([k]) => String(val(o, k, na)) !== String(val(p, k, nb))).map(([k, t]) => ({ campo: t, antes: val(o, k, na), despues: val(p, k, nb), k }));
+      /* solo lo que la persona editó: no el nombre, ni las fechas que se corrieron solas por una dependencia, ni el presupuesto que se recalculó sin cambiar su origen */
+      const cambia = k => String(val(o, k, na)) !== String(val(p, k, nb));
+      const campos = CAMPOS.filter(([k]) => k !== 'nombre' && k !== 'fin' && (k !== 'presupuesto' || cambia('origen')) && (k !== 'inicio' ? cambia(k) : String(o.inicio_plan || '') !== String(p.inicio_plan || ''))).map(([k, t]) => ({ campo: t, antes: k === 'inicio' ? o.inicio_plan || '—' : val(o, k, na), despues: k === 'inicio' ? p.inicio_plan || '—' : val(p, k, nb), k }));
       if (campos.length) out.push({ tipo: 'modificado', elemento: 'Actividad', nombre: p.nombre, scope: p.scope_nombre, paquete_id: p.id, campos });
     }
     for (const p of pa.values()) if (!pb.has(p.id)) out.push({ tipo: 'eliminado', elemento: 'Actividad', nombre: p.nombre, scope: p.scope_nombre, paquete_id: p.id, campos: [{ campo: 'Presupuesto (pesos)', antes: Number(p.presupuesto) || 0, despues: 0, k: 'presupuesto' }] });
@@ -10500,6 +10501,30 @@ window.DATOS_EJEMPLO = {"proyectos":[
   const CR = computed(() => (S.pid && S.crono[S.pid]) || null);
   watch(CR, c => { Cr.asegurarTrabajo(c); }, { immediate: true });
   const hoy = () => ctx.value.corte;   /* en la maqueta, "hoy" es la fecha de corte de Configuración */
+  /* Registro de ajustes después de la línea base: solo lo que la persona edita a mano (duración, inicio escrito, dependencias,
+     presupuesto, actividades nuevas o quitadas). Las fechas que se corren solas por una dependencia y los cambios de nombre no se anotan. */
+  const fotoTarea = (e, t) => ({ duracion: t.duracion ?? null, inicio: (t.predecesoras || []).length ? null : t.inicio || null, pred: JSON.stringify((t.predecesoras || []).map(p => [p.id, p.tipo || 'FC', Number(p.demora) || 0])), predTxt: Cr.textoPredecesoras(e, t.predecesoras) || '', origen: JSON.stringify(t.fase ? t.asignaciones || [] : t.reparto || t.asignaciones || null), nombre: t.nombre || '', fase: !!t.fase });
+  const CAMPO_AJUSTE = { duracion: 'Duración', inicio: 'Fecha de inicio', pred: 'Predecesoras', origen: 'Presupuesto asignado' };
+  watch(() => { const c = CR.value; return c && c.modo === 'vigente' && c.trabajo ? JSON.stringify(c.trabajo.tareas.map(t => [t.id, fotoTarea(c.trabajo, t)])) : null; }, clave => {
+    const c = CR.value; if (!clave || !c) return;
+    const v = Cr.vigente(c).version, ahora = Object.fromEntries(JSON.parse(clave));
+    if (!c.foto || c.foto.v !== v) { c.foto = { v, m: ahora }; return; }   /* línea base nueva: se empieza a contar desde ahí */
+    const antes = c.foto.m, log = c.ajustes || (c.ajustes = []), quien = (R.value && R.value.proyecto.pm) || 'Project Manager', dia = hoy();
+    const anotar = x => {
+      /* el mismo campo de la misma actividad editado varias veces el mismo día queda como un solo ajuste */
+      const u = x.campo ? [...log].reverse().find(y => y.id === x.id && y.campo === x.campo && y.fecha === dia) : null;
+      if (u) { u.despues = x.despues; if (String(u.antes) === String(u.despues)) log.splice(log.indexOf(u), 1); return; }
+      log.push({ fecha: dia, quien, ...x });
+    };
+    for (const [id, a] of Object.entries(ahora)) {
+      const b = antes[id];
+      if (!b) { anotar({ id, tipo: 'agregado', elemento: a.fase ? 'Scope' : 'Actividad' }); continue; }
+      if (log.some(y => y.id === id && y.tipo === 'agregado')) continue;   /* lo que se le pone a una actividad nueva es parte de "agregada" */
+      for (const k of Object.keys(CAMPO_AJUSTE)) if (String(a[k] ?? '') !== String(b[k] ?? '')) anotar({ id, tipo: 'modificado', campo: k, antes: k === 'pred' ? b.predTxt : b[k], despues: k === 'pred' ? a.predTxt : a[k] });
+    }
+    for (const [id, b] of Object.entries(antes)) if (!ahora[id]) anotar({ id, tipo: 'eliminado', elemento: b.fase ? 'Scope' : 'Actividad', nombre: b.nombre });
+    c.foto = { v, m: ahora };
+  }, { immediate: true });
   function accion(f, ok) { try { const x = f(); if (ok) avisar(ok); return x; } catch (e) { avisar(e.message); return null; } }
   function confirmar(titulo, texto, si) { Object.assign(S.conf, { abierto: true, titulo, texto, si }); }
   const valorCampo = (k, v) => (v === '—' || v == null || v === '' ? '—' : k === 'presupuesto' ? dinero(Number(v)) : k === 'inicio' || k === 'fin' ? fecha(v) : String(v));
@@ -10740,7 +10765,7 @@ window.DATOS_EJEMPLO = {"proyectos":[
           if (t.fase) { const hs = (fz.value.hijos.get(t.id) || []).map(h => byId.get(h)); nHijos = hs.length; const dist = hs.reduce((a, h) => a + (Number(h.presupuesto) || 0), 0); porRepartir = presupuesto - dist; { const dd = hs.filter(h => Number(h.duracion) > 0), sd = dd.reduce((a, h) => a + Number(h.duracion), 0); avance = sd ? dd.reduce((a, h) => a + Number(h.duracion) * avanceDe(h.id), 0) / sd : 0; } }
           const o = refProg.value.get(t.id), oT = refTareas.value.get(t.id);
           out.push({ t, n: i + 1, inicio: p.inicio, fin: p.fin, ciclo: p.ciclo, presupuesto, avance, nHijos, abierto: S.ganttAbiertos[t.id] !== false, ac: (costoCompras.value.get(t.fase ? 'S:' + t.id : t.id) || 0) + (modMap.value.get(t.fase ? 'S:' + t.id : t.id) || 0), acMod: modMap.value.get(t.fase ? 'S:' + t.id : t.id) || 0,
-            ref: o && o.inicio ? o : null, lbFin: (lbProg.value.get(t.id) || {}).fin || null, nuevo: !!base.value && !oT, cambiado: !!oT && (o.inicio !== p.inicio || o.fin !== p.fin || (!t.fase && (Number(oT.presupuesto) !== Number(t.presupuesto) || oT.nombre !== t.nombre))),
+            ref: o && o.inicio ? o : null, lbFin: (lbProg.value.get(t.id) || {}).fin || null, nuevo: !!base.value && !oT, cambiado: !!oT && (() => { const a = fotoTarea(base.value.estructura, oT), b = fotoTarea(e, t); return Object.keys(CAMPO_AJUSTE).some(k => String(a[k] ?? '') !== String(b[k] ?? '')); })(),
             porRepartir, enPaquete: !t.fase && !t.grupo && !!padre, sum: !!(t.fase || t.grupo), repartoTxt: Cr.textoReparto(t.reparto),
             predTxt: Cr.textoPredecesoras(e, t.predecesoras), origen: !t.fase && padre ? (t.reparto ? (t.reparto.tipo === 'conceptos' ? 'Por concepto del desglose del scope' : t.reparto.tipo === 'pct' ? Cr.textoReparto(t.reparto) + ' del scope' : 'Valor fijo del scope') : 'Sin parte del scope') : (t.asignaciones || []).map(a => Cr.textoAsignacion(catCot.value, a) + ': ' + dinero(Cr.valorAsignacion(catCot.value, a))).join('\n') });
         });
@@ -11310,6 +11335,13 @@ window.DATOS_EJEMPLO = {"proyectos":[
           if (s.estado === 'rechazada') ev.push({ f: s.fecha_decision, o: 2, t: 'Solicitud ' + s.id + ' rechazada', q: s.decidido_por, d: s.comentario, color: '#e53935', tipo: 'cambio' });
           if (s.estado === 'pendiente') ev.push({ f: s.fecha, o: 3, t: 'Esperando aprobación', q: s.id, color: '#f6c026', tipo: 'cambio', pendiente: true });
         }
+        for (const a of (c.ajustes || [])) {
+          const nom = a.tipo === 'eliminado' ? a.nombre || 'sin nombre' : nombreTarea(a.id);
+          const val = x => x == null || x === '' ? '—' : a.campo === 'inicio' ? fechaMes(x) : a.campo === 'duracion' ? x + ' días' : x;
+          ev.push(a.tipo === 'agregado' ? { f: a.fecha, o: 3, t: a.elemento + ' agregada: ' + nom, q: a.quien, color: '#5c6bc0', tipo: 'cambio' }
+            : a.tipo === 'eliminado' ? { f: a.fecha, o: 3, t: a.elemento + ' quitada: ' + nom, q: a.quien, color: '#e57373', tipo: 'cambio' }
+            : { f: a.fecha, o: 3, t: 'Ajuste: ' + nom, q: a.quien, d: (CAMPO_AJUSTE[a.campo] || a.campo) + (a.campo === 'origen' ? ' cambiado' : ': ' + val(a.antes) + ' → ' + val(a.despues)), color: '#5c6bc0', tipo: 'cambio' });
+        }
         for (const x of c.reportes) ev.push({ f: x.fecha, o: 4, t: 'Avance ' + pct(x.avance, 0) + ' · ' + nombreTarea(x.paquete_id), q: x.reportado_por, d: x.observaciones, color: '#90a4ae', tipo: 'avance' });
         if (c.modo === 'propuesta') ev.push({ f: hoy(), o: 5, t: 'Propuesta de cambio en edición', q: pm(), color: '#9e9e9e', tipo: 'cambio' });
         return ev.filter(e => S.histFiltro === 'todo' || e.tipo === S.histFiltro).sort((a, b) => (a.f < b.f ? -1 : a.f > b.f ? 1 : a.o - b.o));
@@ -11338,7 +11370,7 @@ window.DATOS_EJEMPLO = {"proyectos":[
               <span class="tl-dot" :style="{ background: e.color }"></span>
               <div style="min-width:0"><div class="tl-t">{{ e.t }}</div><div class="tl-q">{{ e.q }}</div><div v-if="e.d" class="tl-d">{{ e.d }}</div>
                 <a v-if="e.pendiente" href="#" class="tl-a" @click.prevent="S.dlgHist = false; S.dlgSol.abierto = true">Revisar solicitud</a></div>
-              <div class="tl-f">{{ e.f }}</div>
+              <div class="tl-f">{{ fecha(e.f) }}</div>
             </div>
           </div>
         </v-card-text>

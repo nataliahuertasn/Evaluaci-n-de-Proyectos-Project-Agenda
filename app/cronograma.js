@@ -267,7 +267,7 @@
   function paquetes(e) {
     if (!e || !e.tareas) return [];
     const prog = programar(e), { padre } = fases(e), byId = new Map(e.tareas.map(t => [t.id, t]));
-    return actividadesRaw(e).map(t => { const f = padre.get(t.id) ? byId.get(padre.get(t.id)) : null; const p = prog.get(t.id) || {}; return { ...t, inicio: p.inicio, fin: p.fin, ciclo: !!p.ciclo, scope_id: f ? f.id : '__sin', scope_nombre: f ? f.nombre : 'Sin scope' }; });
+    return actividadesRaw(e).map(t => { const f = padre.get(t.id) ? byId.get(padre.get(t.id)) : null; const p = prog.get(t.id) || {}; return { ...t, inicio_plan: (t.predecesoras || []).length ? null : t.inicio || null, inicio: p.inicio, fin: p.fin, ciclo: !!p.ciclo, scope_id: f ? f.id : '__sin', scope_nombre: f ? f.nombre : 'Sin scope' }; });
   }
   function totales(e) {
     const ps = paquetes(e);
@@ -356,7 +356,6 @@
       const o = fa.get(t.id);
       if (!o) { out.push({ tipo: 'agregado', elemento: 'Scope', nombre: t.nombre, campos: [{ campo: 'Nombre', antes: '—', despues: t.nombre, k: 'nombre' }, { campo: 'Presupuesto (pesos)', antes: '—', despues: Number(t.presupuesto) || 0, k: 'presupuesto' }, { campo: 'Origen del presupuesto', antes: '—', despues: origenPq(t), k: 'origen' }] }); continue; }
       const campos = [];
-      if (o.nombre !== t.nombre) campos.push({ campo: 'Nombre', antes: o.nombre, despues: t.nombre, k: 'nombre' });
       if (Number(o.presupuesto) !== Number(t.presupuesto)) campos.push({ campo: 'Presupuesto (pesos)', antes: Number(o.presupuesto) || 0, despues: Number(t.presupuesto) || 0, k: 'presupuesto' });
       if (origenPq(o) !== origenPq(t)) campos.push({ campo: 'Origen del presupuesto', antes: origenPq(o), despues: origenPq(t), k: 'origen' });
       if (campos.length) out.push({ tipo: 'modificado', elemento: 'Scope', nombre: t.nombre, campos });
@@ -371,7 +370,9 @@
     for (const p of pb.values()) {
       const o = pa.get(p.id);
       if (!o) { out.push({ tipo: 'agregado', elemento: 'Actividad', nombre: p.nombre, scope: p.scope_nombre, paquete_id: p.id, campos: CAMPOS.filter(c => c[0] !== 'scope').map(([k, t]) => ({ campo: t, antes: '—', despues: val(p, k, nb), k })) }); continue; }
-      const campos = CAMPOS.filter(([k]) => String(val(o, k, na)) !== String(val(p, k, nb))).map(([k, t]) => ({ campo: t, antes: val(o, k, na), despues: val(p, k, nb), k }));
+      /* solo lo que la persona editó: no el nombre, ni las fechas que se corrieron solas por una dependencia, ni el presupuesto que se recalculó sin cambiar su origen */
+      const cambia = k => String(val(o, k, na)) !== String(val(p, k, nb));
+      const campos = CAMPOS.filter(([k]) => k !== 'nombre' && k !== 'fin' && (k !== 'presupuesto' || cambia('origen')) && (k !== 'inicio' ? cambia(k) : String(o.inicio_plan || '') !== String(p.inicio_plan || ''))).map(([k, t]) => ({ campo: t, antes: k === 'inicio' ? o.inicio_plan || '—' : val(o, k, na), despues: k === 'inicio' ? p.inicio_plan || '—' : val(p, k, nb), k }));
       if (campos.length) out.push({ tipo: 'modificado', elemento: 'Actividad', nombre: p.nombre, scope: p.scope_nombre, paquete_id: p.id, campos });
     }
     for (const p of pa.values()) if (!pb.has(p.id)) out.push({ tipo: 'eliminado', elemento: 'Actividad', nombre: p.nombre, scope: p.scope_nombre, paquete_id: p.id, campos: [{ campo: 'Presupuesto (pesos)', antes: Number(p.presupuesto) || 0, despues: 0, k: 'presupuesto' }] });
